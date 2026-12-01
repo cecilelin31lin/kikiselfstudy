@@ -531,7 +531,7 @@ h1::after{
     <div id="stage5" class="hidden"><div class="stats"><div class="stat-card"><div class="stat-label">題目</div><div class="stat-value" id="s5progress"></div></div><div class="stat-card"><div class="stat-label">⏱ 時間</div><div class="stat-value" id="s5timer">0:00</div></div></div><div class="instruction">第三關｜挑句子：上方會給一個單字，請從三個挖空例句中選出它真正適合的位置。兩個干擾例句會從完整 data 抽取。</div><div class="question-container"><div class="question-text" id="s5word"></div><div id="s5options"></div><div class="feedback" id="s5feedback"></div></div><div class="btn-row center-row"><button class="primary" id="s5submitBtn" onclick="s5submit()">確認答案</button></div></div>
     <div id="stage6" class="hidden"><div class="stats"><div class="stat-card"><div class="stat-label">⏱ 時間</div><div class="stat-value" id="s6timer">0:00</div></div><div class="stat-card"><div class="stat-label">✓ 配對</div><div class="stat-value" id="s6matched">0/0</div></div></div><div class="instruction">第五關｜字句配：選擇一個單字，再點擊句子中的空白填入。</div><div class="word-buttons" id="s6wordButtons"></div><div class="sentences" id="s6sentences"></div></div>
     <div id="stage7" class="hidden"><div class="stats"><div class="stat-card"><div class="stat-label">題目</div><div class="stat-value" id="s7progress"></div></div><div class="stat-card"><div class="stat-label">⏱ 時間</div><div class="stat-value" id="s7timer">0:00</div></div></div><div class="instruction">第四關｜挑單字：看挖空的例句，選出正確的單字。</div><div class="question-container"><div class="question-text" id="s7question"></div><div id="s7options"></div><div class="feedback" id="s7feedback"></div></div><div class="btn-row center-row"><button class="primary" id="s7submitBtn" onclick="s7submit()">確認答案</button></div></div>
-    <div id="stage8" class="hidden"><div class="stats"><div class="stat-card"><div class="stat-label">⏱ 時間</div><div class="stat-value" id="s8timer">0:00</div></div><div class="stat-card"><div class="stat-label">🎈 配對</div><div class="stat-value" id="s8count">0/0</div></div><div class="stat-card s8-zh-card"><button class="secondary" id="s8zhBtn" onclick="s8toggleZh()">中文泡泡：開</button></div></div><div class="instruction">第八關｜戳泡泡：點泡泡戳破它，會變成氣球飄到下方；接著戳的那一顆會變成同色氣球，兩顆配成一對（一個英文、一個中文）。點下方的氣球可以拆開重配。有些泡泡找不到對應的，不用配。中文泡泡關著時只能看英文，按「中文泡泡」打開後才能配對。配好後按「交卷」；沒配完或配錯也可以交卷。</div><div class="bubble-area" id="s8bubbles"></div><div class="balloon-area" id="s8balloons"></div><div class="s8-msg" id="s8feedback"></div><div class="btn-row center-row"><button class="primary" id="s8confirmBtn" onclick="s8confirm()">交卷</button></div></div>
+    <div id="stage8" class="hidden"><div class="stats"><div class="stat-card"><div class="stat-label">⏱ 時間</div><div class="stat-value" id="s8timer">0:00</div></div><div class="stat-card"><div class="stat-label">🎈 配對</div><div class="stat-value" id="s8count">0/0</div></div></div><div class="instruction">第八關｜戳泡泡：點泡泡戳破它，會變成氣球飄到下方；接著戳的那一顆會變成同色氣球，兩顆配成一對（一個英文、一個中文）。點下方的氣球可以拆開重配。有些泡泡找不到對應的，不用配。中文泡泡關著時只能看英文，按「中文泡泡」打開後才能配對。配好後按「交卷」；沒配完或配錯也可以交卷。</div><div class="bubble-area" id="s8bubbles"></div><div class="balloon-area" id="s8balloons"></div><div class="s8-msg" id="s8feedback"></div><div class="btn-row center-row"><button class="secondary" id="s8zhBtn" onclick="s8toggleZh()">中文泡泡：開</button><button class="primary" id="s8confirmBtn" onclick="s8confirm()">交卷</button></div></div>
   </div>
 
   <div class="review-container" id="reviewContainer"><div class="review-header"><h2>📋 查看解析</h2><div class="review-actions"><button class="secondary" onclick="restartPractice(false)">回首頁</button><button class="secondary" onclick="showPersonalRecord()">個人紀錄</button><button class="secondary" id="wrongPracticeBtn" onclick="practiceWrongWords()">錯題再練習</button><button class="primary" onclick="repeatSamePractice()">再練習一次</button></div></div><div class="review-completed" id="reviewCompleted"></div><div id="reviewList"></div><div class="review-quote" id="reviewQuote"></div></div>
@@ -2857,7 +2857,7 @@ function s7submit(){if(s7answered)return;if(s7sel===null){alert('請先選答案
 const PAIR_COLORS=['#FFE135','#B0C4DE','#E8828C','#DDA0DD','#A8D5BA','#E6D89C'];
 let s8items=[],s8pairs=[],s8pending=null,s8wrong=[],s8anim=null,s8last=0,s8seq=0,s8busy=false,s8zhOn=true;
 function s8hidden(it){return it.lang==='zh'&&!s8zhOn&&it.state==='bubble'}
-function s8applyZh(){document.getElementById('s8zhBtn').textContent='中文泡泡：'+(s8zhOn?'開':'關');s8items.forEach(it=>{if(it.state==='bubble'&&it.lang==='zh'&&it.el)it.el.style.display=s8zhOn?'':'none'});if(!s8zhOn)s8msg('先看英文單字，看完按「中文泡泡：關」打開中文泡泡，再開始配對','info');else if(document.getElementById('s8feedback').classList.contains('info'))s8msg('','')}
+function s8applyZh(){document.getElementById('s8zhBtn').textContent='中文泡泡：'+(s8zhOn?'開':'關');s8items.forEach(it=>{if(it.state==='bubble'&&it.lang==='zh'&&it.el)it.el.style.display=s8zhOn?'':'none'});if(s8zhOn&&document.getElementById('s8feedback').classList.contains('info'))s8msg('','')}
 function s8toggleZh(){s8zhOn=!s8zhOn;s8applyZh()}
 function s8color(){const used=new Set(s8pairs.map(p=>p.color));for(const c of PAIR_COLORS)if(!used.has(c))return c;for(let i=0;;i++){const c=`hsl(${Math.round((i*137.5+20)%360)},70%,78%)`;if(!used.has(c))return c}}
 function initS8(){
@@ -2889,7 +2889,7 @@ function s8makeBubble(it,drop){
   const W=area.clientWidth||600,H=area.clientHeight||300,w=el.offsetWidth,h=el.offsetHeight;
   it.w=w;it.h=h;
   // 初始位置盡量不跟其他泡泡重疊
-  let best=null;for(let t=0;t<40;t++){const x=Math.random()*Math.max(1,W-w),y=drop?-h:Math.random()*Math.max(1,H-h);const hit=s8items.some(o=>o!==it&&o.state==='bubble'&&o.el&&o.x!==undefined&&x<o.x+o.w&&o.x<x+w&&y<o.y+o.h&&o.y<y+h);best={x,y};if(!hit)break}
+  let best=null;for(let t=0;t<40;t++){const x=Math.random()*Math.max(1,W-w),y=drop?0:Math.random()*Math.max(1,H-h);const hit=s8items.some(o=>o!==it&&o.state==='bubble'&&o.el&&o.x!==undefined&&x<o.x+o.w&&o.x<x+w&&y<o.y+o.h&&o.y<y+h);best={x,y};if(!hit)break}
   it.x=best.x;it.y=best.y;
   const sp=7+Math.random()*7,ang=Math.random()*Math.PI*2;it.vx=Math.cos(ang)*sp;it.vy=Math.sin(ang)*sp+(drop?25:0);
   el.style.transform=`translate(${it.x}px,${it.y}px)`;
@@ -2900,16 +2900,16 @@ function s8tick(now){
   s8items.forEach(it=>{if(it.state!=='bubble')return;it.x+=it.vx*dt;it.y+=it.vy*dt;
     if(it.vy>16)it.vy-=40*dt;
     if(it.x<0){it.x=0;it.vx=Math.abs(it.vx)}if(it.x>W-it.w){it.x=Math.max(0,W-it.w);it.vx=-Math.abs(it.vx)}
-    if(it.y<0&&it.vy<0){it.y=0;it.vy=Math.abs(it.vy)}if(it.y>H-it.h){it.y=Math.max(0,H-it.h);it.vy=-Math.abs(it.vy)}
+    if(it.y<0){it.y=0;it.vy=Math.abs(it.vy)}if(it.y>H-it.h){it.y=Math.max(0,H-it.h);it.vy=-Math.abs(it.vy)}
   });
   // 泡泡碰到彼此就輕輕彈開，避免字疊在一起
-  const live=s8items.filter(it=>it.state==='bubble'&&it.y>=0&&!s8hidden(it));
+  const live=s8items.filter(it=>it.state==='bubble'&&!s8hidden(it));
   for(let i=0;i<live.length;i++)for(let j=i+1;j<live.length;j++){const a=live[i],b=live[j];
     const ox=Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x),oy=Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y);
     if(ox<=0||oy<=0)continue;
     if(ox<oy){const d=ox/2*(a.x<b.x?-1:1);a.x+=d;b.x-=d;if((a.x<b.x&&a.vx>b.vx)||(a.x>b.x&&a.vx<b.vx)){const t=a.vx;a.vx=b.vx;b.vx=t}}
     else{const d=oy/2*(a.y<b.y?-1:1);a.y+=d;b.y-=d;if((a.y<b.y&&a.vy>b.vy)||(a.y>b.y&&a.vy<b.vy)){const t=a.vy;a.vy=b.vy;b.vy=t}}}
-  s8items.forEach(it=>{if(it.state!=='bubble')return;it.x=Math.max(0,Math.min(it.x,W-it.w));if(it.y>=0)it.y=Math.min(it.y,H-it.h);it.el.style.transform=`translate(${it.x}px,${it.y}px)`});
+  s8items.forEach(it=>{if(it.state!=='bubble')return;it.x=Math.max(0,Math.min(it.x,W-it.w));it.y=Math.max(0,Math.min(it.y,H-it.h));it.el.style.transform=`translate(${it.x}px,${it.y}px)`});
   s8anim=requestAnimationFrame(s8tick);
 }
 function s8pop(it){
