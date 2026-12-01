@@ -457,7 +457,9 @@ h1::after{
 .balloon-pair.correct .balloon{cursor:default}
 @keyframes balloonUp{from{transform:translateY(-80px) scale(.6);opacity:0}to{transform:none;opacity:1}}
 @keyframes balloonPulse{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-.s8-msg{display:none;padding:10px;border-radius:11px;margin:0 0 12px;text-align:center;font-size:13px;font-weight:600}.s8-msg.show{display:block}.s8-msg.success{background:rgba(70,129,137,.14);border:.5px solid #468189;color:#468189}.s8-msg.error{background:rgba(232,130,140,.16);border:.5px solid #E8828C;color:#E8828C}
+.s8-msg{display:none;padding:10px;border-radius:11px;margin:0 0 12px;text-align:center;font-size:13px;font-weight:600}.s8-msg.show{display:block}.s8-zh-card{display:flex;align-items:center;justify-content:center}.s8-zh-card button{white-space:nowrap}
+.s8-msg.info{background:rgba(var(--theme-rgb),.15);border:.5px solid var(--theme-main);color:#2B3A55}
+.s8-msg.success{background:rgba(70,129,137,.14);border:.5px solid #468189;color:#468189}.s8-msg.error{background:rgba(232,130,140,.16);border:.5px solid #E8828C;color:#E8828C}
 .bubble-area{position:relative;overflow:hidden;border-radius:16px;background:linear-gradient(180deg,rgba(var(--theme-rgb),.06),rgba(var(--theme-rgb),.20));border:1px solid rgba(var(--theme-rgb),.35);margin-bottom:12px;touch-action:manipulation}
 .bubble{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:center;padding:0 20px;white-space:nowrap;border-radius:50%;background:radial-gradient(circle at 30% 28%,rgba(255,255,255,.95) 0 10%,rgba(255,255,255,.55) 32%,rgba(var(--theme-rgb),.28) 100%);border:1.5px solid rgba(var(--theme-rgb),.65);box-shadow:inset 0 0 12px rgba(255,255,255,.7),0 3px 8px rgba(43,58,85,.08);color:#2B3A55;font-size:14px;text-align:center;cursor:pointer;user-select:none;will-change:transform}
 .bubble.en{font-family:Georgia,'Times New Roman',serif;font-size:15px}
@@ -529,7 +531,7 @@ h1::after{
     <div id="stage5" class="hidden"><div class="stats"><div class="stat-card"><div class="stat-label">題目</div><div class="stat-value" id="s5progress"></div></div><div class="stat-card"><div class="stat-label">⏱ 時間</div><div class="stat-value" id="s5timer">0:00</div></div></div><div class="instruction">第三關｜挑句子：上方會給一個單字，請從三個挖空例句中選出它真正適合的位置。兩個干擾例句會從完整 data 抽取。</div><div class="question-container"><div class="question-text" id="s5word"></div><div id="s5options"></div><div class="feedback" id="s5feedback"></div></div><div class="btn-row center-row"><button class="primary" id="s5submitBtn" onclick="s5submit()">確認答案</button></div></div>
     <div id="stage6" class="hidden"><div class="stats"><div class="stat-card"><div class="stat-label">⏱ 時間</div><div class="stat-value" id="s6timer">0:00</div></div><div class="stat-card"><div class="stat-label">✓ 配對</div><div class="stat-value" id="s6matched">0/0</div></div></div><div class="instruction">第五關｜字句配：選擇一個單字，再點擊句子中的空白填入。</div><div class="word-buttons" id="s6wordButtons"></div><div class="sentences" id="s6sentences"></div></div>
     <div id="stage7" class="hidden"><div class="stats"><div class="stat-card"><div class="stat-label">題目</div><div class="stat-value" id="s7progress"></div></div><div class="stat-card"><div class="stat-label">⏱ 時間</div><div class="stat-value" id="s7timer">0:00</div></div></div><div class="instruction">第四關｜挑單字：看挖空的例句，選出正確的單字。</div><div class="question-container"><div class="question-text" id="s7question"></div><div id="s7options"></div><div class="feedback" id="s7feedback"></div></div><div class="btn-row center-row"><button class="primary" id="s7submitBtn" onclick="s7submit()">確認答案</button></div></div>
-    <div id="stage8" class="hidden"><div class="stats"><div class="stat-card"><div class="stat-label">⏱ 時間</div><div class="stat-value" id="s8timer">0:00</div></div><div class="stat-card"><div class="stat-label">🎈 配對</div><div class="stat-value" id="s8count">0/0</div></div></div><div class="instruction">第八關｜戳泡泡：點泡泡戳破它，會變成氣球飄到下方；接著戳的那一顆會變成同色氣球，兩顆配成一對（一個英文、一個中文）。點下方的氣球可以拆開重配。有些泡泡找不到對應的，不用配。配好後按「交卷」；沒配完或配錯也可以交卷。</div><div class="bubble-area" id="s8bubbles"></div><div class="balloon-area" id="s8balloons"></div><div class="s8-msg" id="s8feedback"></div><div class="btn-row center-row"><button class="primary" id="s8confirmBtn" onclick="s8confirm()">交卷</button></div></div>
+    <div id="stage8" class="hidden"><div class="stats"><div class="stat-card"><div class="stat-label">⏱ 時間</div><div class="stat-value" id="s8timer">0:00</div></div><div class="stat-card"><div class="stat-label">🎈 配對</div><div class="stat-value" id="s8count">0/0</div></div><div class="stat-card s8-zh-card"><button class="secondary" id="s8zhBtn" onclick="s8toggleZh()">中文泡泡：開</button></div></div><div class="instruction">第八關｜戳泡泡：點泡泡戳破它，會變成氣球飄到下方；接著戳的那一顆會變成同色氣球，兩顆配成一對（一個英文、一個中文）。點下方的氣球可以拆開重配。有些泡泡找不到對應的，不用配。中文泡泡關著時只能看英文，按「中文泡泡」打開後才能配對。配好後按「交卷」；沒配完或配錯也可以交卷。</div><div class="bubble-area" id="s8bubbles"></div><div class="balloon-area" id="s8balloons"></div><div class="s8-msg" id="s8feedback"></div><div class="btn-row center-row"><button class="primary" id="s8confirmBtn" onclick="s8confirm()">交卷</button></div></div>
   </div>
 
   <div class="review-container" id="reviewContainer"><div class="review-header"><h2>📋 查看解析</h2><div class="review-actions"><button class="secondary" onclick="restartPractice(false)">回首頁</button><button class="secondary" onclick="showPersonalRecord()">個人紀錄</button><button class="secondary" id="wrongPracticeBtn" onclick="practiceWrongWords()">錯題再練習</button><button class="primary" onclick="repeatSamePractice()">再練習一次</button></div></div><div class="review-completed" id="reviewCompleted"></div><div id="reviewList"></div><div class="review-quote" id="reviewQuote"></div></div>
@@ -2853,10 +2855,14 @@ function s7submit(){if(s7answered)return;if(s7sel===null){alert('請先選答案
 
 /* 8 戳泡泡：本次單字的英文＋中文泡泡，加上 4 個找不到對應的干擾泡泡（2 個只有英文、2 個只有中文，來自學過的字） */
 const PAIR_COLORS=['#FFE135','#B0C4DE','#E8828C','#DDA0DD','#A8D5BA','#E6D89C'];
-let s8items=[],s8pairs=[],s8pending=null,s8wrong=[],s8anim=null,s8last=0,s8seq=0,s8busy=false;
+let s8items=[],s8pairs=[],s8pending=null,s8wrong=[],s8anim=null,s8last=0,s8seq=0,s8busy=false,s8zhOn=true;
+function s8hidden(it){return it.lang==='zh'&&!s8zhOn&&it.state==='bubble'}
+function s8applyZh(){document.getElementById('s8zhBtn').textContent='中文泡泡：'+(s8zhOn?'開':'關');s8items.forEach(it=>{if(it.state==='bubble'&&it.lang==='zh'&&it.el)it.el.style.display=s8zhOn?'':'none'});if(!s8zhOn)s8msg('先看英文單字，看完按「中文泡泡：關」打開中文泡泡，再開始配對','info');else if(document.getElementById('s8feedback').classList.contains('info'))s8msg('','')}
+function s8toggleZh(){s8zhOn=!s8zhOn;s8applyZh()}
 function s8color(){const used=new Set(s8pairs.map(p=>p.color));for(const c of PAIR_COLORS)if(!used.has(c))return c;for(let i=0;;i++){const c=`hsl(${Math.round((i*137.5+20)%360)},70%,78%)`;if(!used.has(c))return c}}
 function initS8(){
   cancelAnimationFrame(s8anim);s8items=[];s8pairs=[];s8pending=null;s8wrong=[];s8busy=false;
+  const s8pl=PLAYERS.find(p=>p.id===currentPlayer);s8zhOn=s8pl?.defaults?.zhBubbles!==false;
   const meanings=new Set(gameWords.map(w=>w.meaning));
   const pool=learnedDistractorPool([]).filter(x=>!meanings.has(x.meaning));
   const picked=[];for(const x of pool){if(picked.length>=4)break;if(!picked.some(y=>conflicts(x.word,y.word)||y.meaning===x.meaning))picked.push(x)}
@@ -2873,11 +2879,12 @@ function initS8(){
   const W=area.clientWidth||600,total=s8items.reduce((n,it)=>n+it.w*it.h,0);
   area.style.height=Math.max(300,Math.min(1100,Math.ceil(total*2.6/W)))+'px';
   const placed=[];s8items.forEach(it=>{const H=area.clientHeight;let best=null;for(let t=0;t<60;t++){const x=Math.random()*Math.max(1,W-it.w),y=Math.random()*Math.max(1,H-it.h);if(!placed.some(o=>x<o.x+o.w+6&&o.x<x+it.w+6&&y<o.y+o.h+6&&o.y<y+it.h+6)){best={x,y};break}best=best||{x,y}}it.x=best.x;it.y=best.y;placed.push(it);it.el.style.transform=`translate(${it.x}px,${it.y}px)`});
-  s8update();startTimer('s8timer');s8last=performance.now();s8anim=requestAnimationFrame(s8tick);
+  s8applyZh();s8update();startTimer('s8timer');s8last=performance.now();s8anim=requestAnimationFrame(s8tick);
 }
 function s8makeBubble(it,drop){
   const area=document.getElementById('s8bubbles'),el=document.createElement('div');
   el.className='bubble '+it.lang;el.textContent=it.text;el.onclick=()=>s8pop(it);area.appendChild(el);it.el=el;it.state='bubble';
+  if(it.lang==='zh'&&!s8zhOn)el.style.display='none';
   s8fitShape(el,.42,46,96);
   const W=area.clientWidth||600,H=area.clientHeight||300,w=el.offsetWidth,h=el.offsetHeight;
   it.w=w;it.h=h;
@@ -2896,7 +2903,7 @@ function s8tick(now){
     if(it.y<0&&it.vy<0){it.y=0;it.vy=Math.abs(it.vy)}if(it.y>H-it.h){it.y=Math.max(0,H-it.h);it.vy=-Math.abs(it.vy)}
   });
   // 泡泡碰到彼此就輕輕彈開，避免字疊在一起
-  const live=s8items.filter(it=>it.state==='bubble'&&it.y>=0);
+  const live=s8items.filter(it=>it.state==='bubble'&&it.y>=0&&!s8hidden(it));
   for(let i=0;i<live.length;i++)for(let j=i+1;j<live.length;j++){const a=live[i],b=live[j];
     const ox=Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x),oy=Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y);
     if(ox<=0||oy<=0)continue;
@@ -2906,7 +2913,8 @@ function s8tick(now){
   s8anim=requestAnimationFrame(s8tick);
 }
 function s8pop(it){
-  if(it.state!=='bubble')return;
+  if(it.state!=='bubble'||s8hidden(it))return;
+  if(!s8zhOn){it.el.classList.remove('shake');void it.el.offsetWidth;it.el.classList.add('shake');s8msg('中文泡泡關著時只能看英文，先按「中文泡泡：關」打開','info');return}
   if(s8pending&&s8pending.a.lang===it.lang){it.el.classList.remove('shake');void it.el.offsetWidth;it.el.classList.add('shake');s8msg('一對要是一個英文、一個中文','error');return}
   it.state='balloon';const el=it.el;el.classList.add('popping');setTimeout(()=>el.remove(),260);
   if(s8pending){const p=s8pending;p.b=it;it.pair=p;s8pending=null;p.el.classList.remove('pending');s8addBalloon(p,it)}
@@ -3054,12 +3062,12 @@ function showReviewQuote(){const el=document.getElementById('reviewQuote');if(el
 showRandomQuote();
 
 const PLAYERS=[
-  {id:'LKF',name:'西',icon:'🐶',password:'',active:1,showKK:true,daily:true,defaults:{stages:[1,3,4,5,6,8],mode:'random',count:5,memorySeconds:1.0,fewFirst:false,dailyCount:5}},
-  {id:'YSH',name:'楊',icon:'🐱',password:'',active:1,defaults:{stages:[1,3,5,6],mode:'random',count:5,memorySeconds:1.5,fewFirst:true}},
+  {id:'LKF',name:'西',icon:'🐶',password:'',active:1,showKK:true,daily:true,defaults:{stages:[1,3,4,5,6,8],mode:'random',count:5,memorySeconds:1.0,fewFirst:false,dailyCount:5,dailyStages:[8],zhBubbles:false}},
+  {id:'YSH',name:'楊',icon:'🐱',password:'',active:1,defaults:{stages:[1,3,5,6],mode:'random',count:5,memorySeconds:1.5,fewFirst:true,zhBubbles:true}},
   {id:'CTY',name:'張',icon:'🐶',password:'1234',active:0,defaults:{stages:[1,3,4,5,6],mode:'random',count:5,memorySeconds:1.5}},
   {id:'ZYZ',name:'朱',icon:'🦄',password:'1234',active:0,defaults:{stages:[1,2,3,4,5,6],mode:'random',count:5,memorySeconds:1.5}}
 ];
-/* id是系統標記人的，不要改，改了資料不會同步。name可改顯示名字。password留空字串表示個人紀錄不需密碼。showKK:true表示在單字總覽和解析顯示KK音標（不寫就不顯示）。daily:true表示有「每日挑戰」（記憶曲線複習，不寫就沒有），defaults裡的dailyCount是每日挑戰一次練幾個（不寫就是5）。defaults可設定每位玩家預設遊戲：stages關卡（用內部代號，不是畫面上的第幾關：1選中文、2找單字、3選英文、4拼單字、5挑句子、6字句配、7挑單字、8戳泡泡）、mode可用random（新學）或weak（學過）、count單字數、memorySeconds拼單字關的單字顯示秒數、fewFirst是否預設勾選「練習次數少的優先」（true勾、false不勾，用在學過／星號／標記／醫學）。*/
+/* id是系統標記人的，不要改，改了資料不會同步。name可改顯示名字。password留空字串表示個人紀錄不需密碼。showKK:true表示在單字總覽和解析顯示KK音標（不寫就不顯示）。daily:true表示有「每日挑戰」（記憶曲線複習，不寫就沒有），defaults裡的dailyCount是每日挑戰一次練幾個（不寫就是5）、dailyStages是每日挑戰預設玩的關卡（不寫就是[7,8]）、zhBubbles是戳泡泡一開始要不要顯示中文泡泡（true顯示、false先只看英文，不寫就是顯示）。defaults可設定每位玩家預設遊戲：stages關卡（用內部代號，不是畫面上的第幾關：1選中文、2找單字、3選英文、4拼單字、5挑句子、6字句配、7挑單字、8戳泡泡）、mode可用random（新學）或weak（學過）、count單字數、memorySeconds拼單字關的單字顯示秒數、fewFirst是否預設勾選「練習次數少的優先」（true勾、false不勾，用在學過／星號／標記／醫學）。*/
 let currentPlayer=null,cloudStats={},sessionWordStats={},sessionStageResult={},manualFilterLetter='',randomWordCount=Math.min(5,words.length),practiceWrongMode=false,lastSessionWrongWords=new Set(),sessionHistory=[];
 const stageNames={1:'選中文',2:'找單字',3:'選英文',4:'拼單字',5:'挑句子',6:'字句配',7:'挑單字',8:'戳泡泡'};
 // 畫面上的關卡編號（內部代號 → 顯示第幾關）：選中文1、選英文2、挑句子3、挑單字4、字句配5、拼單字6、找單字7、戳泡泡8
@@ -3070,7 +3078,7 @@ function getSW(word){if(!sessionWordStats[word])sessionWordStats[word]={practice
 function markStage(word,stage,ok){const x=getSW(word);if(!x.stages[stage])x.stages[stage]={wrong:0,correct:false};if(ok)x.stages[stage].correct=true;else{x.stages[stage].wrong++;x.wrong++;lastSessionWrongWords.add(word)}}
 function renderPlayers(){const g=document.getElementById('playerGrid');g.innerHTML='';PLAYERS.filter(p=>p.active!==0).forEach(p=>{const b=document.createElement('div');b.className='player-card'+(currentPlayer===p.id?' selected':'');b.innerHTML=`<span class="player-icon">${p.icon}</span><span class="player-name">${p.name}</span>`;b.onclick=()=>selectPlayer(p.id);g.appendChild(b)})}
 function applyPlayerDefaults(p){const d=p?.defaults||{};const stages=Array.isArray(d.stages)&&d.stages.length?d.stages:[1,2,3,4,5,6];document.querySelectorAll('.stage-check input').forEach(x=>x.checked=stages.includes(Number(x.value)));const mode=['random','weak'].includes(d.mode)?d.mode:'random';const radio=document.querySelector(`input[name="wordMode"][value="${mode}"]`);if(radio)radio.checked=true;const few=document.getElementById('fewFirstCheck');if(few)few.checked=!!d.fewFirst;const count=document.getElementById('randomCount');if(count){const max=Math.max(1,eligibleWords().length||words.length);const n=Math.max(1,Math.min(Number(d.count)||5,max));count.value=n;randomWordCount=n}updateModeVisibility()}
-async function selectPlayer(id){currentPlayer=id;renderPlayers();const p=PLAYERS.find(x=>x.id===id);applyPlayerDefaults(p);document.getElementById('homeRecordBtn').classList.remove('hidden');document.getElementById('homeAllWordsBtn').classList.remove('hidden');document.getElementById('cloudStatus').className='cloud-status';document.getElementById('cloudStatus').textContent='☁️ 同步中…';cloudStats={};sessionHistory=[];dailyLog=[];try{const r=await fetch(CLOUD_URL+'?action=getWordStats&player='+encodeURIComponent(id)+'&_='+Date.now());const data=await r.json();if(currentPlayer!==id)return;if(data.ok){cloudStats=data.stats||{};document.getElementById('cloudStatus').className='cloud-status ok';document.getElementById('cloudStatus').textContent='✓ 學習資料已同步'}else throw new Error(data.error||'讀取失敗')}catch(e){if(currentPlayer!==id)return;document.getElementById('cloudStatus').className='cloud-status err';document.getElementById('cloudStatus').textContent='⚠️ 雲端同步失敗，仍可進行練習'}try{const r2=await fetch(CLOUD_URL+'?action=getSessionHistory&player='+encodeURIComponent(id)+'&_='+Date.now());const data2=await r2.json();if(currentPlayer!==id)return;if(data2.ok)sessionHistory=Array.isArray(data2.sessions)?data2.sessions:[]}catch(e){}updateModeVisibility();srsInitExisting();loadDailyLog()}
+async function selectPlayer(id){currentPlayer=id;renderPlayers();const p=PLAYERS.find(x=>x.id===id);applyPlayerDefaults(p);document.getElementById('homeRecordBtn').classList.remove('hidden');document.getElementById('homeAllWordsBtn').classList.remove('hidden');document.getElementById('cloudStatus').className='cloud-status';document.getElementById('cloudStatus').textContent='☁️ 同步中…';cloudStats={};sessionHistory=[];dailyLog=[];try{const r=await fetch(CLOUD_URL+'?action=getWordStats&player='+encodeURIComponent(id)+'&_='+Date.now());const data=await r.json();if(currentPlayer!==id)return;if(data.ok){cloudStats=data.stats||{};document.getElementById('cloudStatus').className='cloud-status ok';document.getElementById('cloudStatus').textContent='✓ 學習資料已同步'}else throw new Error(data.error||'讀取失敗')}catch(e){if(currentPlayer!==id)return;document.getElementById('cloudStatus').className='cloud-status err';document.getElementById('cloudStatus').textContent='⚠️ 雲端同步失敗，仍可進行練習'}try{const r2=await fetch(CLOUD_URL+'?action=getSessionHistory&player='+encodeURIComponent(id)+'&_='+Date.now());const data2=await r2.json();if(currentPlayer!==id)return;if(data2.ok)sessionHistory=Array.isArray(data2.sessions)?data2.sessions:[]}catch(e){}outboxApplyLocal(id);updateModeVisibility();flushOutbox(id);srsInitExisting();loadDailyLog()}
 function familiarityScore(word){const s=cloudStats[word]||{};const p=Number(s.practice||0),w=Number(s.wrong||0),h=Number(s.hint||0),r=Number(s.rewatch||0);if(!p)return 0;return Math.max(0,Math.min(5,Math.round(5*(p/(p+w*1.6+h*.8+r*.8))*(1-Math.exp(-p/4)))))}
 function stars(word){const n=familiarityScore(word);return '★'.repeat(n)+'☆'.repeat(5-n)}
 function buildRandomCountOptions(){const s=document.getElementById('randomCount');if(!s)return;s.max=Math.max(1,words.length);s.value=Math.min(5,Math.max(1,words.length));randomWordCount=Number(s.value);s.onchange=()=>{let n=Math.round(Number(s.value)||5);n=Math.max(1,Math.min(n,words.length));s.value=n;randomWordCount=n}}
@@ -3303,10 +3311,15 @@ function srsApplyLocal(items){items.forEach(it=>{cloudStats[it.word]={...(cloudS
 async function srsInitExisting(){
   if(!playerHasDaily())return;
   const id=currentPlayer,today=srsToday();
+  // 清掉舊版 bug 留下的錯誤資料：從沒練過（練習次數 0）卻在記憶曲線裡的字，移出曲線（⭐🔖🩺 不受影響）；還在暫存區等著送的字不算
+  const pendingWords=new Set(outboxPending(id).flatMap(j=>j.srsItems.map(x=>x.word)));
+  const wrongly=words.filter(w=>!isLearnedWord(w)&&srsInfo(w.word).stage!==null&&!pendingWords.has(w.word));
+  if(wrongly.length){const clr=wrongly.map(w=>({word:w.word,stage:'',due:'',last:''}));const okc=await enqueueCloud(()=>cloudPost({action:'setSrs',player:id,items:clr}));if(okc&&currentPlayer===id){clr.forEach(it=>{cloudStats[it.word]={...(cloudStats[it.word]||{}),srsStage:null,srsDue:'',srsLast:''}});updateModeVisibility()}}
+  if(currentPlayer!==id)return;
   const todo=shuffle(eligibleWords().filter(w=>{if(!isLearnedWord(w))return false;const i=srsInfo(w.word);return i.stage===null||(i.stage===0&&i.last===''&&i.due>today)}));
   if(!todo.length)return;
   const items=todo.map((w,i)=>({word:w.word,stage:0,due:srsAddDays(today,Math.floor(i*SRS_SPREAD_DAYS/todo.length)),last:'init'}));
-  const ok=await cloudPost({action:'setSrs',player:id,items});
+  const ok=await enqueueCloud(()=>cloudPost({action:'setSrs',player:id,items}));
   if(ok&&currentPlayer===id){srsApplyLocal(items);updateModeVisibility()}
 }
 function dailyStatusText(){
@@ -3320,7 +3333,7 @@ function dailyStatusText(){
 }
 // 每日挑戰一次練幾個：預設看 PLAYERS 的 dailyCount，沒寫就是 5
 function applyDailyCount(){const pl=PLAYERS.find(p=>p.id===currentPlayer);const input=document.getElementById('randomCount');if(input)input.value=Math.max(1,Number(pl?.defaults?.dailyCount)||5);updateModeVisibility()}
-function applyDailyStages(){document.querySelectorAll('.stage-check input').forEach(x=>x.checked=[7,8].includes(Number(x.value)))}
+function applyDailyStages(){const pl=PLAYERS.find(p=>p.id===currentPlayer),st=Array.isArray(pl?.defaults?.dailyStages)&&pl.defaults.dailyStages.length?pl.defaults.dailyStages:[7,8];document.querySelectorAll('.stage-check input').forEach(x=>x.checked=st.includes(Number(x.value)))}
 const FEW_FIRST_MODES=['weak','staronly','markonly','medonly'];
 function fewFirstOn(){return !!document.getElementById('fewFirstCheck')?.checked}
 const MODE_EMPTY_MSG={daily:'今天的每日挑戰都完成了 🎉',random:'已經沒有新的單字了 🎉',weak:'目前沒有學過的單字',staronly:'目前沒有標記星號重要的單字',markonly:'目前沒有🔖標記的單字',medonly:'目前沒有🩺醫學的單字'};
@@ -3404,7 +3417,49 @@ async function cloudPost(payload){
     return false;
   }
 }
-async function syncSessionToCloud(){if(!currentPlayer)return;const duration=Math.floor((Date.now()-totalStart)/1000),wrongCount=Object.values(stats).reduce((n,s)=>n+(s.wrongDetails?.length||0),0);const details={stageResults:sessionStageResult,wordResults:sessionWordStats};const okSession=await cloudPost({action:'saveSession',player:currentPlayer,mode:practiceWrongMode?'wrong-review':wordMode,stages:selectedStages.map(n=>stageNames[n]),words:gameWords.map(w=>w.word),duration,wrongCount,hintWords:hintRecords.map(x=>x.word),rewatchWords:[...s4HintWords],stage5Distractors:[...distractorWords.values()].filter(x=>selectedStages.includes(5)).map(x=>x.word),stage6Distractors:[...distractorWords.values()].filter(x=>selectedStages.includes(6)).map(x=>x.word),details});const updates=gameWords.map(w=>{const x=getSW(w.word);return {word:w.word,practice:x.practice,wrong:x.wrong,hint:x.hint,rewatch:x.rewatch}});const okStats=await cloudPost({action:'updateWordStats',player:currentPlayer,words:updates});if(playerHasDaily()){const srsItems=srsUpdatesForSession();if(srsItems.length){const logs=srsItems.filter(x=>x.result).map(x=>({date:x.last,word:x.word,result:x.result}));if(await cloudPost({action:'setSrs',player:currentPlayer,items:srsItems,logs})){srsApplyLocal(srsItems);dailyLog.push(...logs)}}}if(okStats){updates.forEach(u=>{const old=cloudStats[u.word]||{};cloudStats[u.word]={...old,practice:Number(old.practice||0)+u.practice,wrong:Number(old.wrong||0)+u.wrong,hint:Number(old.hint||0)+u.hint,rewatch:Number(old.rewatch||0)+u.rewatch}})}const statusEl=document.getElementById('cloudStatus');if(statusEl){if(okSession&&okStats){statusEl.className='cloud-status ok';statusEl.textContent='✓ 學習資料已同步'}else{statusEl.className='cloud-status err';statusEl.textContent='⚠️ 本次練習紀錄雲端同步失敗，下次可能重複出現同樣單字'}}}
+// 雲端同步排隊：同一時間只送一場的資料，上一場還沒寫完，下一場（或初始分配）就先等，避免兩次寫入排程互相蓋掉
+let cloudQueue=Promise.resolve();
+function enqueueCloud(task){const run=cloudQueue.then(task,task);cloudQueue=run.catch(()=>{});return run}
+// 練習結果先暫存在瀏覽器（outbox），三個部分各自送成功才打勾，全部成功才刪掉；沒送完的下次選玩家時會自動補送
+const OUTBOX_KEY='vocall_outbox';let outboxMem=[];
+function outboxLoad(){try{const v=localStorage.getItem(OUTBOX_KEY);return v?JSON.parse(v):[]}catch(e){return outboxMem}}
+function outboxSave(list){outboxMem=list;try{localStorage.setItem(OUTBOX_KEY,JSON.stringify(list))}catch(e){}}
+function outboxGet(id){return outboxLoad().find(x=>x.id===id)}
+function outboxMark(id,part){const l=outboxLoad(),j=l.find(x=>x.id===id);if(!j)return;j.done[part]=true;outboxSave(j.done.srs&&j.done.stats&&j.done.session?l.filter(x=>x.id!==id):l)}
+function outboxPending(player){return outboxLoad().filter(j=>j.player===player)}
+function setCloudStatus(cls,text){const el=document.getElementById('cloudStatus');if(el){el.className='cloud-status'+(cls?' '+cls:'');el.textContent=text}}
+// 選玩家讀完雲端資料後：把還沒送到雲端的結果先套用在畫面上，避免讀到舊資料
+function outboxApplyLocal(player){outboxPending(player).forEach(j=>{if(!j.done.srs)srsApplyLocal(j.srsItems);if(!j.done.stats)j.updates.forEach(u=>{const old=cloudStats[u.word]||{};cloudStats[u.word]={...old,practice:Number(old.practice||0)+u.practice,wrong:Number(old.wrong||0)+u.wrong,hint:Number(old.hint||0)+u.hint,rewatch:Number(old.rewatch||0)+u.rewatch}})})}
+async function runSyncJob(id){
+  // 依重要性送：複習排程 → 練習次數 → 遊戲紀錄
+  let j=outboxGet(id);if(!j)return true;
+  if(!j.done.srs){if(await cloudPost({action:'setSrs',player:j.player,items:j.srsItems,logs:j.srsLogs}))outboxMark(id,'srs');else return false}
+  j=outboxGet(id);if(!j)return true;
+  if(!j.done.stats){if(await cloudPost({action:'updateWordStats',player:j.player,words:j.updates})){outboxMark(id,'stats');if(currentPlayer===j.player)j.updates.forEach(u=>{const old=cloudStats[u.word]||{};cloudStats[u.word]={...old,practice:Number(old.practice||0)+u.practice,wrong:Number(old.wrong||0)+u.wrong,hint:Number(old.hint||0)+u.hint,rewatch:Number(old.rewatch||0)+u.rewatch}})}else return false}
+  j=outboxGet(id);if(!j)return true;
+  if(!j.done.session){if(await cloudPost(j.session))outboxMark(id,'session');else return false}
+  return true;
+}
+function flushOutbox(player){
+  const jobs=outboxPending(player);if(!jobs.length)return;
+  setCloudStatus('','⏳ 正在補送上次沒同步完的練習…');
+  jobs.forEach(j=>enqueueCloud(async()=>{const ok=await runSyncJob(j.id);if(currentPlayer===player)setCloudStatus(ok?'ok':'err',ok?'✓ 學習資料已同步':'⚠️ 同步失敗，已暫存，下次打開會自動補送')}));
+}
+function syncSessionToCloud(){if(!currentPlayer)return;
+// 練完的瞬間就把這一場的資料全部算好存下來；同步要等雲端好幾秒，這段期間玩家可能已經換了一批字或重新選玩家
+const syncPlayer=currentPlayer,hasDaily=playerHasDaily();
+const duration=Math.floor((Date.now()-totalStart)/1000),wrongCount=Object.values(stats).reduce((n,s)=>n+(s.wrongDetails?.length||0),0);
+const sessionPayload={action:'saveSession',player:syncPlayer,mode:practiceWrongMode?'wrong-review':wordMode,stages:selectedStages.map(n=>stageNames[n]),words:gameWords.map(w=>w.word),duration,wrongCount,hintWords:hintRecords.map(x=>x.word),rewatchWords:[...s4HintWords],stage5Distractors:[...distractorWords.values()].filter(x=>selectedStages.includes(5)).map(x=>x.word),stage6Distractors:[...distractorWords.values()].filter(x=>selectedStages.includes(6)).map(x=>x.word),details:{stageResults:JSON.parse(JSON.stringify(sessionStageResult)),wordResults:JSON.parse(JSON.stringify(sessionWordStats))}};
+const updates=gameWords.map(w=>{const x=getSW(w.word);return {word:w.word,practice:x.practice,wrong:x.wrong,hint:x.hint,rewatch:x.rewatch}});
+const srsItems=hasDaily?srsUpdatesForSession():[];
+const srsLogs=srsItems.filter(x=>x.result).map(x=>({date:x.last,word:x.word,result:x.result}));
+const job={id:Date.now()+'-'+Math.random().toString(36).slice(2,8),player:syncPlayer,srsItems,srsLogs,updates,session:sessionPayload,done:{srs:!srsItems.length,stats:false,session:false}};
+outboxSave([...outboxLoad(),job]);
+// 複習過的字馬上從今天的每日挑戰移除，不用等雲端回應
+if(srsItems.length){srsApplyLocal(srsItems);dailyLog.push(...srsLogs);updateModeVisibility()}
+setCloudStatus('','⏳ 正在同步這次練習，請先不要關閉網頁…');
+return enqueueCloud(async()=>{const ok=await runSyncJob(job.id);if(currentPlayer===syncPlayer)setCloudStatus(ok?'ok':'err',ok?'✓ 學習資料已同步':'⚠️ 同步失敗，已暫存，下次打開會自動補送')});
+}
 const _showFinal=showFinal;
 showFinal=function(){const completedStages=selectedStages.filter(st=>!stats[st]?.skipped).length;gameWords.forEach(w=>{const x=getSW(w.word);x.practice+=completedStages});selectedStages.forEach(st=>{sessionStageResult[st]={wrong:(stats[st]?.wrongDetails||[]).length,time:stats[st]?.time||0,skipped:!!stats[st]?.skipped}});_showFinal();syncSessionToCloud()}
 
