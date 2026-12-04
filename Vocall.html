@@ -752,7 +752,7 @@ const words = [
   ], avoid: [], roots: [], usages: [], forms: [], kk: 'dʊˋrɛs' },
   { word: 'relieve', meaning: '緩和、減輕、接替', pos: 'v.', sentences: [
     {en: 'She was given a shot of morphine to relieve the pain.', zh: '她被注射了嗎啡以緩解疼痛。'}
-  ], avoid: [], roots: [], usages: [], forms: [], kk: 'rɪˋliv' },
+  ], avoid: ['remission'], roots: [], usages: [], forms: [], kk: 'rɪˋliv' },
   { word: 'assign', meaning: '指派、分配', pos: 'v.', sentences: [
     {en: 'The case has been assigned to our most senior officer.', zh: '這個案件已被分配給我們最資深的官員。'}
   ], avoid: [], roots: [], usages: [], forms: [], kk: 'əˋsaɪn' },
@@ -1084,7 +1084,7 @@ const words = [
   ], avoid: ['remission'], roots: [], usages: [], forms: [], kk: 'ˏrihəˏbɪləˋteʃən' },
   { word: 'survive', meaning: '生存、存活', pos: 'v.', sentences: [
     {en: 'We teach students how to survive in the society.', zh: '我們教導學生如何在社會中生存。'}
-  ], avoid: [], roots: ['miss, mit'], usages: [], forms: [], kk: 'sɚˋvaɪv' },
+  ], avoid: ['relieve'], roots: ['miss, mit'], usages: [], forms: [], kk: 'sɚˋvaɪv' },
   { word: 'survey', meaning: '概論、導論、測量、調查', pos: 'n., v.', sentences: [
     {en: 'This is a survey course on biology.', zh: '這是一門生物學概論課程。'}
   ], avoid: [], roots: [], usages: [], forms: [], kk: 'ˋsɝˏve' },
@@ -3457,7 +3457,10 @@ function drawNewGameWords(){
   if(wordMode==='daily'){
     // 每次練幾個由「挑戰單字」決定；到期最早（逾期最久）的先出，同一天到期的隨機
     const n=Math.max(1,Number(document.getElementById('randomCount')?.value||5));
-    gameWords=shuffle(dailyDueWords()).sort((a,b)=>srsInfo(a.word).due.localeCompare(srsInfo(b.word).due)).slice(0,n);
+    // 互相 avoid 的易混字不放同一場：跳過的字仍是到期狀態，留到下一批
+    const ordered=shuffle(dailyDueWords()).sort((a,b)=>srsInfo(a.word).due.localeCompare(srsInfo(b.word).due));
+    gameWords=[];
+    for(const w of ordered){if(gameWords.length>=n)break;if(!gameWords.some(g=>conflicts(g.word,w.word)))gameWords.push(w)}
     return;
   }
   const n=Math.max(1,Number(document.getElementById('randomCount')?.value||randomWordCount||5));
