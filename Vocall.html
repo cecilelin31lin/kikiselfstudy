@@ -502,6 +502,7 @@ h1::after{
         <label class="mode-option"><input type="radio" name="wordMode" value="random" checked><div><strong>新學</strong></div></label>
         <label class="mode-option"><input type="radio" name="wordMode" value="weak"><div><strong>學過</strong></div></label>
         <label class="mode-option"><input type="radio" name="wordMode" value="mixed"><div><strong>混合</strong></div></label>
+        <label class="mode-option"><input type="radio" name="wordMode" value="newonly"><div><strong>new</strong></div></label>
         <label class="mode-option"><input type="radio" name="wordMode" value="staronly"><div><strong>星號</strong></div></label>
         <label class="mode-option"><input type="radio" name="wordMode" value="markonly"><div><strong>標記</strong></div></label>
         <label class="mode-option"><input type="radio" name="wordMode" value="medonly"><div><strong>醫學</strong></div></label>
@@ -3272,6 +3273,7 @@ function renderAllWordsFilterRow(){
   addBtn(row,'全部',!allWordsFilter,()=>setMain(''));
   addBtn(row,'A–Z',allWordsFilter==='az',()=>setMain('az'));
   addBtn(row,'字根字首',allWordsFilter==='root',()=>setMain('root'));
+  addBtn(row,'🧩 new',allWordsFilter==='newtag',()=>setMain('newtag'));
   addBtn(row,'⭐ 星號',allWordsFilter==='star',()=>setMain('star'));
   addBtn(row,'🔖 標記',allWordsFilter==='marked',()=>setMain('marked'));
   addBtn(row,'🩺 醫學',allWordsFilter==='medical',()=>setMain('medical'));
@@ -3283,7 +3285,7 @@ function renderAllWordsFilterRow(){
     letters.forEach(l=>addBtn(sub,l,allWordsSub===l,()=>setSub(l)));
   }else if(allWordsFilter==='root'){
     usedRoots().forEach(k=>addBtn(sub,rootLabel(k),allWordsSub===k,()=>setSub(k)));
-  }else if(['star','marked','medical','learned'].includes(allWordsFilter)){
+  }else if(['newtag','star','marked','medical','learned'].includes(allWordsFilter)){
     addBtn(sub,'A–Z 排序',allWordsSort==='az',()=>{allWordsSort='az';refresh()});
     addBtn(sub,'字根字首 排序',allWordsSort==='root',()=>{allWordsSort='root';refresh()});
   }
@@ -3345,6 +3347,7 @@ function renderAllWordsContent(){
   const st=w=>cloudStats[w.word]||{};
   let list=[...words];
   if(allWordsFilter==='star')list=list.filter(w=>st(w).important);
+  else if(allWordsFilter==='newtag')list=list.filter(w=>st(w).newTag);
   else if(allWordsFilter==='marked')list=list.filter(w=>st(w).marked);
   else if(allWordsFilter==='medical')list=list.filter(w=>st(w).medical);
   else if(allWordsFilter==='learned')list=list.filter(w=>Number(st(w).practice||0)>0);
@@ -3356,7 +3359,7 @@ function renderAllWordsContent(){
   content.innerHTML='';
   document.getElementById('allWordsCount').textContent=`共 ${list.length} 個字`;
   if(!list.length){content.innerHTML='<div class="history-empty">目前沒有符合的單字</div>';return}
-  const grouped=allWordsFilter==='root'||(['star','marked','medical','learned'].includes(allWordsFilter)&&allWordsSort==='root');
+  const grouped=allWordsFilter==='root'||(['newtag','star','marked','medical','learned'].includes(allWordsFilter)&&allWordsSort==='root');
   if(!grouped){list.forEach(w=>content.appendChild(allWordsCard(w)));return}
   // 依字根字首分組：多個字根的字每組都出現，沒有字根的放最後「無」
   const groups=new Map(),none=[];
@@ -3386,12 +3389,13 @@ function fairRandomSample(source,count){
    random＝新學：只從沒練過的字隨機抽，不夠就只出剩下的題數
    weak＝學過：只從練過的字抽，一半用權重抽常錯的（奇數時這半多1題），另一半完全隨機
    mixed＝混合：一半新、一半學過（奇數時學過多1題），學過那半照學過的邏輯；某一邊不夠就用另一邊補滿
-   staronly／markonly／medonly：只從⭐／🔖／🩺的字抽，練習次數少的優先 */
-const DRAW_MODES=['random','weak','mixed','staronly','markonly','medonly'];
+   staronly／markonly／medonly：只從⭐／🔖／🩺的字抽；newonly：只從🧩的字完全隨機抽 */
+const DRAW_MODES=['random','weak','mixed','newonly','staronly','markonly','medonly'];
 const MODE_DESC={
   random:'只從還沒看過的單字中隨機出題。',
   weak:'只從已經學過的單字中出題。⅕ 隨機挑，⅖ 挑常答錯的字，⅖ 挑練習次數少的字。',
   mixed:'一半從還沒練過的單字出題，一半從練過的單字出題。',
+  newonly:'只從 🧩 new 單字中隨機出題。',
   staronly:'只從星號單字中隨機出題。',
   markonly:'只從標記單字中隨機出題。',
   medonly:'只從醫學單字中隨機出題。',
@@ -3463,7 +3467,7 @@ function applyDailyCount(){const pl=PLAYERS.find(p=>p.id===currentPlayer);const 
 function applyDailyStages(){const pl=PLAYERS.find(p=>p.id===currentPlayer),st=Array.isArray(pl?.defaults?.dailyStages)&&pl.defaults.dailyStages.length?pl.defaults.dailyStages:[7,8];document.querySelectorAll('.stage-check input').forEach(x=>x.checked=st.includes(Number(x.value)))}
 const FEW_FIRST_MODES=['weak','staronly','markonly','medonly'];
 function fewFirstOn(){return !!document.getElementById('fewFirstCheck')?.checked}
-const MODE_EMPTY_MSG={daily:'今天的每日挑戰都完成了 🎉',random:'已經沒有新的單字了 🎉',weak:'目前沒有學過的單字',staronly:'目前沒有標記星號重要的單字',markonly:'目前沒有🔖標記的單字',medonly:'目前沒有🩺醫學的單字'};
+const MODE_EMPTY_MSG={daily:'今天的每日挑戰都完成了 🎉',random:'已經沒有新的單字了 🎉',weak:'目前沒有學過的單字',staronly:'目前沒有標記星號重要的單字',markonly:'目前沒有🔖標記的單字',medonly:'目前沒有🩺醫學的單字',newonly:'目前沒有🧩 new 的單字'};
 function isLearnedWord(w){return !!(cloudStats[w.word]&&Number(cloudStats[w.word].practice||0)>0)}
 function modePool(mode){
   if(mode==='daily')return dailyDueWords();
@@ -3472,6 +3476,7 @@ function modePool(mode){
   if(mode==='weak')return base.filter(isLearnedWord);
   if(mode==='staronly')return base.filter(w=>cloudStats[w.word]&&cloudStats[w.word].important);
   if(mode==='markonly')return base.filter(w=>cloudStats[w.word]&&cloudStats[w.word].marked);
+  if(mode==='newonly')return base.filter(w=>cloudStats[w.word]&&cloudStats[w.word].newTag);
   if(mode==='medonly')return base.filter(w=>cloudStats[w.word]&&cloudStats[w.word].medical);
   return base;
 }
@@ -3523,12 +3528,12 @@ function drawNewGameWords(){
     return;
   }
   // 星號／標記／醫學：預設隨機；勾「練習次數少的優先」才照練習次數少的先出
-  const picker=wordMode==='random'?pickRandom:(fewFirstOn()?pickFair:pickRandom);
+  const picker=(wordMode==='random'||wordMode==='newonly')?pickRandom:(fewFirstOn()?pickFair:pickRandom);
   gameWords=pickWords(modePool(wordMode),n,picker,picked);
 }
-function renderAZ(){const row=document.getElementById('azRow');if(!row)return;const letters=[...new Set(eligibleWords().map(w=>(w.word[0]||'').toUpperCase()).filter(x=>/[A-Z]/.test(x)))].sort();row.innerHTML='';const all=document.createElement('button');all.className='az-btn'+(!manualFilterLetter?' active':'');all.textContent='全部';all.onclick=()=>{manualFilterLetter='';filterWordSelector();renderAZ()};row.appendChild(all);letters.forEach(l=>{const b=document.createElement('button');b.className='az-btn'+(manualFilterLetter===l?' active':'');b.textContent=l;b.onclick=()=>{manualFilterLetter=l;filterWordSelector();renderAZ()};row.appendChild(b)});[['star','⭐ 星號'],['marked','🔖 標記'],['medical','🩺 醫學']].forEach(([key,label])=>{const b=document.createElement('button');b.className='az-btn'+(manualFilterLetter===key?' active':'');b.textContent=label;b.onclick=()=>{manualFilterLetter=key;filterWordSelector();renderAZ()};row.appendChild(b)})}
+function renderAZ(){const row=document.getElementById('azRow');if(!row)return;const letters=[...new Set(eligibleWords().map(w=>(w.word[0]||'').toUpperCase()).filter(x=>/[A-Z]/.test(x)))].sort();row.innerHTML='';const all=document.createElement('button');all.className='az-btn'+(!manualFilterLetter?' active':'');all.textContent='全部';all.onclick=()=>{manualFilterLetter='';filterWordSelector();renderAZ()};row.appendChild(all);letters.forEach(l=>{const b=document.createElement('button');b.className='az-btn'+(manualFilterLetter===l?' active':'');b.textContent=l;b.onclick=()=>{manualFilterLetter=l;filterWordSelector();renderAZ()};row.appendChild(b)});[['newtag','🧩 new'],['star','⭐ 星號'],['marked','🔖 標記'],['medical','🩺 醫學']].forEach(([key,label])=>{const b=document.createElement('button');b.className='az-btn'+(manualFilterLetter===key?' active':'');b.textContent=label;b.onclick=()=>{manualFilterLetter=key;filterWordSelector();renderAZ()};row.appendChild(b)})}
 function renderWordSelector(){const grid=document.getElementById('wordSelectGrid');grid.innerHTML='';[...eligibleWords()].sort((a,b)=>a.word.localeCompare(b.word,'en',{sensitivity:'base'})).forEach(w=>{const label=document.createElement('label');label.className='word-select-item';label.dataset.word=w.word.toLowerCase();label.dataset.wordOriginal=w.word;label.dataset.search=(w.word+' '+w.meaning+' '+(w.pos||'')).toLowerCase();const c=document.createElement('input');c.type='checkbox';c.value=w.word;c.onchange=updateManualCount;const d=document.createElement('div');d.innerHTML=`<strong>${w.word}</strong><span>${w.pos||''} ${w.meaning}</span>`;label.append(c,d);grid.appendChild(label)});renderAZ();filterWordSelector();updateManualCount()}
-function filterWordSelector(){const q=(document.getElementById('wordSearch')?.value||'').trim().toLowerCase();document.querySelectorAll('#wordSelectGrid .word-select-item').forEach(el=>{const byText=!q||el.dataset.search.includes(q);let byLetter;const cs=cloudStats[el.dataset.wordOriginal]||{};if(manualFilterLetter==='star')byLetter=!!cs.important;else if(manualFilterLetter==='marked')byLetter=!!cs.marked;else if(manualFilterLetter==='medical')byLetter=!!cs.medical;else byLetter=!manualFilterLetter||(el.dataset.word[0]||'').toUpperCase()===manualFilterLetter;el.classList.toggle('hidden',!(byText&&byLetter))})}
+function filterWordSelector(){const q=(document.getElementById('wordSearch')?.value||'').trim().toLowerCase();document.querySelectorAll('#wordSelectGrid .word-select-item').forEach(el=>{const byText=!q||el.dataset.search.includes(q);let byLetter;const cs=cloudStats[el.dataset.wordOriginal]||{};if(manualFilterLetter==='newtag')byLetter=!!cs.newTag;else if(manualFilterLetter==='star')byLetter=!!cs.important;else if(manualFilterLetter==='marked')byLetter=!!cs.marked;else if(manualFilterLetter==='medical')byLetter=!!cs.medical;else byLetter=!manualFilterLetter||(el.dataset.word[0]||'').toUpperCase()===manualFilterLetter;el.classList.toggle('hidden',!(byText&&byLetter))})}
 const _beginGame=beginGame;
 beginGame=function(){sessionSentences=new Map();sessionWordStats={};sessionStageResult={};lastSessionWrongWords=new Set();practiceWrongMode=false;_beginGame()}
 const _startGame=startGame;
@@ -3602,8 +3607,8 @@ const _s4submit=s4submit;s4submit=function(){const q=s4qs[s4i],ans=document.getE
 const _s5submit=s5submit;s5submit=function(){const q=s5qs[s5i],sel=s5sel,before=s5answered;if(!q||!sel){_s5submit();return}const ok=sel.word===q.correct.word;_s5submit();if(!before)markStage(q.word,5,ok)}
 const _s6fill=s6fill;s6fill=function(blank,item){if(!s6selected)return;const chosen=s6selected,ok=chosen===item.word;_s6fill(blank,item);markStage(item.word,6,ok)}
 const _showReview=showReview;
-function reviewFlagButtons(word){const s=cloudStats[word]||{},safe=word.replace(/'/g,"\\'");return `<div class="record-flags review-flags"><button class="flag-btn ${s.important?'on':''}" onclick="toggleReviewFlag('${safe}','important',this)">⭐ 重要</button><button class="flag-btn ${s.marked?'on':''}" onclick="toggleReviewFlag('${safe}','marked',this)">🔖 標記</button><button class="flag-btn ${s.medical?'on':''}" onclick="toggleReviewFlag('${safe}','medical',this)">🩺 醫學</button><button class="flag-btn ${s.excluded?'on':''}" onclick="toggleReviewFlag('${safe}','excluded',this)">🚫 不用再出</button></div>`}
-async function toggleReviewFlag(word,flag,btn){if(!currentPlayer)return;const s=cloudStats[word]||(cloudStats[word]={});s[flag]=!s[flag];if(btn)btn.classList.toggle('on',!!s[flag]);if(!document.getElementById('allWordsScreen').classList.contains('hidden'))renderAllWordsProgress();const ok=await cloudPost({action:'setWordFlags',player:currentPlayer,word,important:!!s.important,excluded:!!s.excluded,marked:!!s.marked,medical:!!s.medical});if(!ok)alert('標記已暫時更新，但雲端儲存失敗，請稍後再試。')}
+function reviewFlagButtons(word){const s=cloudStats[word]||{},safe=word.replace(/'/g,"\\'");return `<div class="record-flags review-flags"><button class="flag-btn ${s.newTag?'on':''}" onclick="toggleReviewFlag('${safe}','newTag',this)">🧩 new</button><button class="flag-btn ${s.important?'on':''}" onclick="toggleReviewFlag('${safe}','important',this)">⭐ 重要</button><button class="flag-btn ${s.marked?'on':''}" onclick="toggleReviewFlag('${safe}','marked',this)">🔖 標記</button><button class="flag-btn ${s.medical?'on':''}" onclick="toggleReviewFlag('${safe}','medical',this)">🩺 醫學</button><button class="flag-btn ${s.excluded?'on':''}" onclick="toggleReviewFlag('${safe}','excluded',this)">🚫 不用再出</button></div>`}
+async function toggleReviewFlag(word,flag,btn){if(!currentPlayer)return;const s=cloudStats[word]||(cloudStats[word]={});s[flag]=!s[flag];if(btn)btn.classList.toggle('on',!!s[flag]);if(!document.getElementById('allWordsScreen').classList.contains('hidden'))renderAllWordsProgress();const ok=await cloudPost({action:'setWordFlags',player:currentPlayer,word,important:!!s.important,excluded:!!s.excluded,marked:!!s.marked,medical:!!s.medical,newTag:!!s.newTag});if(!ok)alert('標記已暫時更新，但雲端儲存失敗，請稍後再試。')}
 showReview=function(){_showReview();showReviewQuote();const list=document.getElementById('reviewList'),items=[...list.querySelectorAll('.review-item')];items.slice(0,gameWords.length).forEach((el,i)=>{const w=gameWords[i],x=getSW(w.word),parts=selectedStages.map(st=>{if(stats[st]?.skipped)return `${stageNames[st]} ⏭ 跳過`;const r=x.stages[st];if(!r)return `${stageNames[st]} —`;return `${stageNames[st]} ${r.correct?(r.wrong?'△':'✓'):'✕'}${r.wrong?'('+r.wrong+')':''}`});const d=document.createElement('div');d.className='stage-status';d.innerHTML=`<div>${parts.join(' ｜ ')}</div>`;el.appendChild(d);el.insertAdjacentHTML('beforeend',reviewFlagButtons(w.word))});if(items.length>gameWords.length){const extras=reviewDistractorList();items.slice(gameWords.length).forEach((el,i)=>{if(extras[i])el.insertAdjacentHTML('beforeend',reviewFlagButtons(extras[i].word))})}document.getElementById('wrongPracticeBtn').classList.toggle('hidden',!lastSessionWrongWords.size)}
 
 async function showPersonalRecord(){
@@ -3633,14 +3638,14 @@ function closePersonalRecord(){
 function renderPersonalRecord(){
   const p=PLAYERS.find(x=>x.id===currentPlayer),wordList=document.getElementById('recordWordList'),historyList=document.getElementById('recordHistoryList'),summary=document.getElementById('recordSummary');
   document.getElementById('recordTitle').textContent=(p?.icon||'')+' '+(p?.name||currentPlayer)+'｜個人學習紀錄';
-  const rows=words.map(w=>({w,s:cloudStats[w.word]||{}})).filter(x=>Number(x.s.practice||0)>0||Number(x.s.wrong||0)>0||Number(x.s.hint||0)>0||Number(x.s.rewatch||0)>0||x.s.important||x.s.excluded||x.s.marked||x.s.medical);
+  const rows=words.map(w=>({w,s:cloudStats[w.word]||{}})).filter(x=>Number(x.s.practice||0)>0||Number(x.s.wrong||0)>0||Number(x.s.hint||0)>0||Number(x.s.rewatch||0)>0||x.s.important||x.s.excluded||x.s.marked||x.s.medical||x.s.newTag);
   const totalPractice=rows.reduce((n,x)=>n+Number(x.s.practice||0),0),totalWrong=rows.reduce((n,x)=>n+Number(x.s.wrong||0),0),totalHint=rows.reduce((n,x)=>n+Number(x.s.hint||0)+Number(x.s.rewatch||0),0);
   summary.textContent=rows.length?`累積練習 ${totalPractice} 次｜答錯 ${totalWrong} 次｜提示 ${totalHint} 次`:'目前還沒有學習紀錄';
 
   wordList.innerHTML='';
   rows.sort((a,b)=>Number(!!b.s.important)-Number(!!a.s.important)||Number(!!a.s.excluded)-Number(!!b.s.excluded)||familiarityScore(a.w.word)-familiarityScore(b.w.word)||a.w.word.localeCompare(b.w.word,'en',{sensitivity:'base'})).forEach(({w,s})=>{
     const d=document.createElement('div');d.className='record-row'+(s.excluded?' excluded':'');
-    d.innerHTML=`<strong>${s.important?'⭐ ':''}${w.word}（${w.pos||''}） ${w.meaning}</strong><div class="record-meta">練習 ${Number(s.practice||0)}｜答錯 ${Number(s.wrong||0)}｜提示 ${Number(s.hint||0)+Number(s.rewatch||0)}</div><div class="record-flags"><button class="flag-btn ${s.important?'on':''}" onclick="toggleWordFlag('${w.word.replace(/'/g,"\\'")}','important')">⭐ 重要</button><button class="flag-btn ${s.marked?'on':''}" onclick="toggleWordFlag('${w.word.replace(/'/g,"\\'")}','marked')">🔖 標記</button><button class="flag-btn ${s.medical?'on':''}" onclick="toggleWordFlag('${w.word.replace(/'/g,"\\'")}','medical')">🩺 醫學</button><button class="flag-btn ${s.excluded?'on':''}" onclick="toggleWordFlag('${w.word.replace(/'/g,"\\'")}','excluded')">🚫 不用再出</button></div>`;
+    d.innerHTML=`<strong>${s.important?'⭐ ':''}${w.word}（${w.pos||''}） ${w.meaning}</strong><div class="record-meta">練習 ${Number(s.practice||0)}｜答錯 ${Number(s.wrong||0)}｜提示 ${Number(s.hint||0)+Number(s.rewatch||0)}</div><div class="record-flags"><button class="flag-btn ${s.newTag?'on':''}" onclick="toggleWordFlag('${w.word.replace(/'/g,"\\'")}','newTag')">🧩 new</button><button class="flag-btn ${s.important?'on':''}" onclick="toggleWordFlag('${w.word.replace(/'/g,"\\'")}','important')">⭐ 重要</button><button class="flag-btn ${s.marked?'on':''}" onclick="toggleWordFlag('${w.word.replace(/'/g,"\\'")}','marked')">🔖 標記</button><button class="flag-btn ${s.medical?'on':''}" onclick="toggleWordFlag('${w.word.replace(/'/g,"\\'")}','medical')">🩺 醫學</button><button class="flag-btn ${s.excluded?'on':''}" onclick="toggleWordFlag('${w.word.replace(/'/g,"\\'")}','excluded')">🚫 不用再出</button></div>`;
     wordList.appendChild(d);
   });
   if(!rows.length){const empty=document.createElement('div');empty.className='history-empty';empty.textContent='目前還沒有單字紀錄';wordList.appendChild(empty)}
@@ -3654,7 +3659,7 @@ async function toggleWordFlag(word,flag){
   const s=cloudStats[word]||(cloudStats[word]={});
   s[flag]=!s[flag];
   renderPersonalRecord();
-  const ok=await cloudPost({action:'setWordFlags',player:currentPlayer,word,important:!!s.important,excluded:!!s.excluded,marked:!!s.marked,medical:!!s.medical});
+  const ok=await cloudPost({action:'setWordFlags',player:currentPlayer,word,important:!!s.important,excluded:!!s.excluded,marked:!!s.marked,medical:!!s.medical,newTag:!!s.newTag});
   if(!ok)alert('標記已暫時更新，但雲端儲存失敗，請稍後再試。');
 }
 
