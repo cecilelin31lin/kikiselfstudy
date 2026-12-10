@@ -8,15 +8,16 @@
   <title>伴讀小狗</title>
   <style>
     :root {
-      --bg: #fdf8f2;
-      --card: #ffffff;
-      --ink: #2c241b;
-      --muted: #7c6f62;
-      --accent: #f28b50;
-      --accent-soft: #fff0e6;
-      --walk: #3b9b78;
-      --walk-soft: #e8f7f1;
-      --border: #efe4d6;
+      --card: #fffdf9;
+      --ink: #293227;
+      --muted: #687564;
+      --leaf: #4fa845;
+      --leaf-dark: #388230;
+      --berry: #eb5e4a;
+      --sun: #f5b82e;
+      --walk: #2d9cdb;
+      --line: #d6e4cf;
+      --shadow-card: 0 5px 0 #d6e4cf, 0 12px 24px rgba(41, 50, 39, 0.08);
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
@@ -24,181 +25,232 @@
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
     }
 
     html, body {
       margin: 0;
       padding: 0;
       min-height: 100dvh;
-      background: var(--bg);
+      background:
+        radial-gradient(circle at 15% 8%, #fff4c2 0%, rgba(255, 244, 194, 0) 34%),
+        radial-gradient(circle at 88% 12%, #d8f2ff 0%, rgba(216, 242, 255, 0) 38%),
+        linear-gradient(180deg, #eff9ff 0%, #f5faec 48%, #e6f3d8 100%);
       color: var(--ink);
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Hiragino Maru Gothic ProN", sans-serif;
       overscroll-behavior-y: none;
+    }
+
+    button {
+      font-family: inherit;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
     .app {
       max-width: 430px;
       margin: 0 auto;
       min-height: 100dvh;
-      padding: calc(14px + var(--safe-top)) 16px calc(24px + var(--safe-bottom));
+      padding: calc(14px + var(--safe-top)) 16px calc(28px + var(--safe-bottom));
       display: flex;
       flex-direction: column;
       gap: 14px;
+      position: relative;
+      z-index: 1;
     }
 
-    .topbar {
+    .header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
 
-    .title-wrap h1 {
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sprout-tag {
+      width: 38px;
+      height: 38px;
+      border-radius: 14px;
+      background: #fff;
+      border: 2.5px solid var(--leaf);
+      box-shadow: 0 3px 0 #b9dea8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .brand h1 {
       margin: 0;
-      font-size: 18px;
-      font-weight: 800;
+      font-size: 17px;
+      font-weight: 900;
       letter-spacing: 0.2px;
     }
 
-    .title-wrap p {
-      margin: 2px 0 0;
-      font-size: 12px;
+    .brand p {
+      margin: 1px 0 0;
+      font-size: 11px;
+      font-weight: 700;
       color: var(--muted);
     }
 
-    .pill-group {
+    .top-actions {
       display: flex;
       gap: 6px;
     }
 
-    .pill-btn {
-      border: 1px solid var(--border);
-      background: var(--card);
+    .chip-btn {
+      border: 2px solid var(--line);
+      background: #fff;
       color: var(--ink);
       border-radius: 999px;
       padding: 7px 11px;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 800;
+      box-shadow: 0 3px 0 var(--line);
       cursor: pointer;
     }
 
-    .pill-btn.active {
-      background: var(--ink);
-      color: #fff;
-      border-color: var(--ink);
+    .chip-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--line);
     }
 
-    .card {
+    .panel {
       background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 22px;
+      border: 2.5px solid var(--line);
+      border-radius: 26px;
       padding: 16px;
-      box-shadow: 0 6px 20px rgba(44, 36, 27, 0.04);
+      box-shadow: var(--shadow-card);
     }
 
-    .mode-switch {
+    .mode-bar {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      background: #f5ede2;
-      padding: 4px;
-      border-radius: 16px;
+      background: #ebf3e4;
+      padding: 5px;
+      border-radius: 18px;
       margin-bottom: 14px;
     }
 
-    .mode-tab {
-      border: none;
+    .mode-pill {
+      border: 2px solid transparent;
       background: transparent;
       color: var(--muted);
       padding: 10px 8px;
-      border-radius: 12px;
+      border-radius: 14px;
       font-size: 14px;
-      font-weight: 800;
+      font-weight: 900;
       cursor: pointer;
-      transition: all 0.18s ease;
+      transition: transform 0.12s ease, background 0.15s ease;
     }
 
-    .mode-tab.active.study {
-      background: var(--card);
-      color: var(--accent);
-      box-shadow: 0 2px 8px rgba(44, 36, 27, 0.06);
+    .mode-pill.active.study {
+      background: #fff;
+      color: var(--berry);
+      border-color: #ffd0c8;
+      box-shadow: 0 3px 0 #ffd0c8;
     }
 
-    .mode-tab.active.walk {
-      background: var(--card);
+    .mode-pill.active.walk {
+      background: #fff;
       color: var(--walk);
-      box-shadow: 0 2px 8px rgba(44, 36, 27, 0.06);
+      border-color: #bfe6fc;
+      box-shadow: 0 3px 0 #bfe6fc;
     }
 
-    .stage {
+    .field-stage {
+      background:
+        radial-gradient(circle at 50% 25%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0) 65%),
+        linear-gradient(180deg, #dff4ff 0%, #effbe0 62%, #cde9ad 100%);
+      border: 2px solid #c5e2a8;
+      border-radius: 22px;
+      padding: 14px 12px 16px;
       text-align: center;
-      padding: 6px 0 10px;
+      position: relative;
+      overflow: hidden;
     }
 
-    .pet-badge {
+    .field-stage.walk-bg {
+      background:
+        radial-gradient(circle at 50% 20%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 65%),
+        linear-gradient(180deg, #d7f3ff 0%, #e7f8ef 64%, #bce4c8 100%);
+      border-color: #aed9be;
+    }
+
+    .role-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 10px;
+      background: #fff;
+      border: 2px solid #c8deb9;
       border-radius: 999px;
-      background: var(--accent-soft);
-      color: #b8561d;
-      margin-bottom: 8px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--ink);
+      box-shadow: 0 2px 0 #c8deb9;
     }
 
-    .pet-badge.walk {
-      background: var(--walk-soft);
-      color: #1f6f53;
-    }
-
-    .pet-avatar {
-      width: 118px;
-      height: 118px;
-      margin: 4px auto 8px;
+    .avatar-spot {
+      width: 112px;
+      height: 112px;
+      margin: 10px auto 6px;
+      border-radius: 36px;
+      background: #fff;
+      border: 3px solid #a8d688;
+      box-shadow: 0 5px 0 #9ec980;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 64px;
-      border-radius: 32px;
-      background: #fff9f2;
-      border: 2px dashed #f3dcc2;
-      transition: transform 0.25s ease;
-      user-select: none;
+      font-size: 60px;
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
-    .pet-avatar.walk-mode {
-      background: #f2fbf7;
-      border-color: #bfe8d8;
+    .field-stage.walk-bg .avatar-spot {
+      border-color: #8ccae8;
+      box-shadow: 0 5px 0 #7fbcd9;
     }
 
-    .pet-avatar.bounce {
-      transform: scale(1.1) translateY(-4px);
+    .avatar-spot.hop {
+      transform: translateY(-8px) scale(1.08) rotate(-3deg);
     }
 
-    .speech {
-      min-height: 42px;
-      font-size: 14px;
-      line-height: 1.45;
-      font-weight: 600;
-      color: var(--ink);
-      background: #faf5ee;
-      border-radius: 14px;
+    .bubble {
+      background: #fff;
+      border: 2px solid #d5e5cb;
+      border-radius: 18px;
       padding: 10px 12px;
-      margin: 6px 0 12px;
+      margin: 6px auto 10px;
+      max-width: 340px;
+      min-height: 44px;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.45;
+      color: var(--ink);
+      box-shadow: 0 3px 0 #d5e5cb;
     }
 
-    .timer-display {
-      font-size: 46px;
+    .clock {
+      font-size: 48px;
       font-weight: 900;
       font-variant-numeric: tabular-nums;
       letter-spacing: 1px;
-      line-height: 1.1;
-      margin: 4px 0 10px;
+      line-height: 1.05;
+      color: var(--ink);
+      text-shadow: 0 2px 0 rgba(255, 255, 255, 0.9);
+      margin: 4px 0 8px;
     }
 
-    .preset-row {
+    .min-row {
       display: flex;
       justify-content: center;
       gap: 6px;
@@ -206,183 +258,195 @@
       margin-bottom: 12px;
     }
 
-    .preset-chip {
-      border: 1px solid var(--border);
+    .min-btn {
+      border: 2px solid #cfe0c4;
       background: #fff;
       color: var(--muted);
       border-radius: 999px;
       padding: 5px 11px;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
     }
 
-    .preset-chip.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: #b8561d;
+    .min-btn.active {
+      background: var(--leaf);
+      border-color: var(--leaf-dark);
+      color: #fff;
+      box-shadow: 0 2px 0 var(--leaf-dark);
     }
 
-    .preset-chip.active.walk {
-      background: var(--walk-soft);
-      border-color: var(--walk);
-      color: #1f6f53;
+    .min-btn.active.walk {
+      background: var(--walk);
+      border-color: #1f7ab0;
+      color: #fff;
+      box-shadow: 0 2px 0 #1f7ab0;
     }
 
-    .action-grid {
+    .btns-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
+      margin-top: 12px;
     }
 
-    .btn {
-      border: none;
-      border-radius: 16px;
-      padding: 13px 12px;
+    .toy-btn {
+      border: 2.5px solid transparent;
+      border-radius: 18px;
+      padding: 13px 10px;
       font-size: 14px;
-      font-weight: 800;
+      font-weight: 900;
       cursor: pointer;
-      transition: transform 0.12s ease, opacity 0.15s ease;
+      transition: transform 0.1s ease;
     }
 
-    .btn:active {
-      transform: scale(0.97);
+    .toy-btn:active {
+      transform: translateY(2px);
     }
 
-    .btn-primary {
-      background: var(--accent);
+    .btn-go {
+      background: var(--leaf);
+      border-color: var(--leaf-dark);
       color: #fff;
+      box-shadow: 0 4px 0 var(--leaf-dark);
     }
 
-    .btn-primary.walk {
+    .btn-go.walk {
       background: var(--walk);
+      border-color: #1f7ab0;
+      box-shadow: 0 4px 0 #1f7ab0;
     }
 
     .btn-slump {
-      background: #fff3ec;
-      color: #b8561d;
-      border: 1px solid #ffd5bc;
+      background: #fff2ee;
+      border-color: #f3b8ae;
+      color: #c84230;
+      box-shadow: 0 4px 0 #f3b8ae;
     }
 
-    .btn-feed {
-      background: #fff9e6;
-      color: #8c5d00;
-      border: 1px solid #f7df99;
+    .btn-snack {
+      background: #fff8dc;
+      border-color: #f0cc69;
+      color: #8c6200;
+      box-shadow: 0 4px 0 #f0cc69;
     }
 
-    .btn-soft {
-      background: #f5efe7;
+    .btn-finish {
+      background: #f3f8ee;
+      border-color: #c8dec0;
       color: var(--ink);
+      box-shadow: 0 4px 0 #c8dec0;
     }
 
-    .btn-small {
-      padding: 8px 10px;
-      font-size: 12px;
-      border-radius: 12px;
-    }
-
-    .stats-strip {
+    .hud-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
       text-align: center;
     }
 
-    .stat-box {
-      background: #faf5ee;
-      border-radius: 14px;
-      padding: 10px 6px;
+    .hud-tile {
+      background: #f5faee;
+      border: 2px solid #dce9d3;
+      border-radius: 16px;
+      padding: 9px 4px;
     }
 
-    .stat-val {
+    .hud-num {
       font-size: 16px;
       font-weight: 900;
     }
 
-    .stat-lbl {
+    .hud-label {
       font-size: 11px;
+      font-weight: 700;
       color: var(--muted);
       margin-top: 2px;
     }
 
-    .xp-wrap {
+    .meter-box {
       margin-top: 12px;
     }
 
-    .xp-meta {
+    .meter-top {
       display: flex;
       justify-content: space-between;
       font-size: 12px;
+      font-weight: 800;
       color: var(--muted);
-      font-weight: 700;
-      margin-bottom: 5px;
+      margin-bottom: 6px;
     }
 
-    .xp-bar {
-      height: 9px;
-      background: #f1e8dc;
+    .meter-track {
+      height: 12px;
+      background: #e7f0df;
+      border: 2px solid #cde0be;
       border-radius: 999px;
       overflow: hidden;
     }
 
-    .xp-fill {
+    .meter-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #f59e56, #f2723b);
+      background: linear-gradient(90deg, #6bc953, #f5b82e);
+      border-radius: 999px;
       transition: width 0.25s ease;
     }
 
-    .section-title {
-      font-size: 14px;
-      font-weight: 800;
-      margin: 0 0 10px;
+    .squad-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 14px;
+      font-weight: 900;
     }
 
-    .team-list {
+    .squad-row {
       display: flex;
-      gap: 8px;
+      gap: 9px;
       overflow-x: auto;
-      padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 5px;
     }
 
-    .team-item {
+    .sprout-card {
       min-width: 84px;
-      background: #faf5ee;
-      border: 1.5px solid transparent;
-      border-radius: 16px;
+      background: #f6fbf2;
+      border: 2px solid #d7e7cc;
+      border-bottom-width: 4px;
+      border-radius: 18px;
       padding: 8px 6px;
       text-align: center;
       cursor: pointer;
       flex-shrink: 0;
     }
 
-    .team-item.selected {
-      background: var(--accent-soft);
-      border-color: var(--accent);
+    .sprout-card.picked {
+      background: #fff9e3;
+      border-color: var(--sun);
     }
 
-    .team-item.locked {
-      opacity: 0.45;
+    .sprout-card.locked {
+      opacity: 0.48;
       cursor: default;
     }
 
-    .team-emoji {
+    .sprout-icon {
       font-size: 26px;
       line-height: 1.2;
     }
 
-    .team-name {
+    .sprout-name {
       font-size: 11px;
-      font-weight: 800;
+      font-weight: 900;
       margin-top: 3px;
       white-space: nowrap;
     }
 
-    .team-breed {
+    .sprout-sub {
       font-size: 10px;
+      font-weight: 700;
       color: var(--muted);
     }
 
@@ -398,41 +462,60 @@
       width: 100%;
       border-collapse: collapse;
       font-size: 12px;
-      margin-top: 8px;
+      margin-top: 6px;
     }
 
     th, td {
-      padding: 7px 5px;
-      border-bottom: 1px solid #f0e7dc;
+      padding: 7px 4px;
+      border-bottom: 1.5px solid #e7f0df;
       text-align: center;
+      font-weight: 700;
     }
 
     th {
       color: var(--muted);
-      font-weight: 700;
     }
 
-    .tool-row {
+    .mini-btns {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
       margin-top: 10px;
     }
 
-    .note {
-      font-size: 11px;
-      color: var(--muted);
-      line-height: 1.5;
-      margin-top: 8px;
+    .mini-btn {
+      border: 2px solid #cfe0c4;
+      background: #f6fbf2;
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .mini-btn.go {
+      background: var(--leaf);
+      border-color: var(--leaf-dark);
+      color: #fff;
     }
 
     input[type="url"] {
       width: 100%;
       padding: 9px 11px;
       border-radius: 12px;
-      border: 1px solid var(--border);
-      font-size: 12px;
+      border: 2px solid #cfe0c4;
+      font-size: 14px;
       margin-top: 6px;
+      background: #fff;
+    }
+
+    .hint {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-top: 8px;
+      font-weight: 600;
     }
 
     .toast {
@@ -440,17 +523,18 @@
       left: 50%;
       bottom: calc(20px + var(--safe-bottom));
       transform: translateX(-50%) translateY(20px);
-      background: rgba(44, 36, 27, 0.92);
+      background: var(--ink);
       color: #fff;
-      padding: 9px 15px;
+      padding: 9px 16px;
       border-radius: 999px;
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 800;
       opacity: 0;
       pointer-events: none;
       transition: all 0.2s ease;
       z-index: 99;
       white-space: nowrap;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.16);
     }
 
     .toast.show {
@@ -460,84 +544,86 @@
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="topbar">
-      <div class="title-wrap">
-        <h1>伴讀小狗</h1>
-        <p id="todayLabel"></p>
-      </div>
-      <div class="pill-group">
-        <button class="pill-btn" id="toggleLogBtn" type="button">每日紀錄</button>
-        <button class="pill-btn" id="toggleSyncBtn" type="button">同步/備份</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="mode-switch">
-        <button class="mode-tab study active" id="tabStudy" type="button">📚 陪讀番茄</button>
-        <button class="mode-tab walk" id="tabWalk" type="button">🏃 散步運動</button>
-      </div>
-
-      <div class="stage">
-        <div class="pet-badge" id="petBadge">🐩 貴賓・捲捲（Lv.1）</div>
-        <div class="pet-avatar" id="petAvatar">🐩</div>
-        <div class="speech" id="speechBox">累了嗎？按「我不想讀書」拍拍我，或一起開始專注吧！</div>
-        <div class="timer-display" id="timerDisplay">25:00</div>
-
-        <div class="preset-row" id="presetRow"></div>
-
-        <div class="action-grid">
-          <button class="btn btn-primary" id="startBtn" type="button">開始專注</button>
-          <button class="btn btn-slump" id="slumpBtn" type="button">😮‍💨 我不想讀書</button>
-          <button class="btn btn-feed" id="feedBtn" type="button">🦴 餵零食 (+25 XP)</button>
-          <button class="btn btn-soft" id="doneNowBtn" type="button">✅ 提前完成</button>
+  <div class="app" id="appRoot">
+    <div class="header">
+      <div class="brand">
+        <div class="sprout-tag">🌱</div>
+        <div>
+          <h1>伴讀小狗</h1>
+          <p id="dateSub"></p>
         </div>
+      </div>
+      <div class="top-actions">
+        <button class="chip-btn" id="toggleLogBtn" type="button">📅 紀錄</button>
+        <button class="chip-btn" id="toggleSyncBtn" type="button">☁️ 同步</button>
       </div>
     </div>
 
-    <div class="card">
-      <div class="stats-strip">
-        <div class="stat-box">
-          <div class="stat-val" id="treatsVal">0</div>
-          <div class="stat-lbl">零食</div>
+    <div class="panel">
+      <div class="mode-bar">
+        <button class="mode-pill study active" id="tabStudy" type="button">📚 陪讀番茄</button>
+        <button class="mode-pill walk" id="tabWalk" type="button">🌿 散步運動</button>
+      </div>
+
+      <div class="field-stage" id="fieldStage">
+        <div class="role-pill" id="rolePill">🌱 🐩 貴賓・捲捲（Lv.1）</div>
+        <div class="avatar-spot" id="avatarSpot" role="button" tabindex="0" aria-label="拍拍毛孩">🐩</div>
+        <div class="bubble" id="bubbleBox">加油加油！百戰百勝</div>
+        <div class="clock" id="clockBox">25:00</div>
+        <div class="min-row" id="minRow"></div>
+      </div>
+
+      <div class="btns-grid">
+        <button class="toy-btn btn-go" id="startBtn" type="button">▶ 開始專注</button>
+        <button class="toy-btn btn-slump" id="slumpBtn" type="button">😮‍💨 沒能量了</button>
+        <button class="toy-btn btn-snack" id="feedBtn" type="button">🦴 餵零食 (+25)</button>
+        <button class="toy-btn btn-finish" id="finishBtn" type="button">✨ 提前完成</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="hud-grid">
+        <div class="hud-tile">
+          <div class="hud-num" id="snackVal">0</div>
+          <div class="hud-label">零食</div>
         </div>
-        <div class="stat-box">
-          <div class="stat-val" id="todayStudyVal">0</div>
-          <div class="stat-lbl">今日番茄</div>
+        <div class="hud-tile">
+          <div class="hud-num" id="studyVal">0</div>
+          <div class="hud-label">今日番茄</div>
         </div>
-        <div class="stat-box">
-          <div class="stat-val" id="todayWalkVal">0m</div>
-          <div class="stat-lbl">今日散步</div>
+        <div class="hud-tile">
+          <div class="hud-num" id="walkVal">0m</div>
+          <div class="hud-label">今日散步</div>
         </div>
-        <div class="stat-box">
-          <div class="stat-val" id="unlockedVal">1/12</div>
-          <div class="stat-lbl">夥伴數</div>
+        <div class="hud-tile">
+          <div class="hud-num" id="squadVal">1/12</div>
+          <div class="hud-label">隊伍數</div>
         </div>
       </div>
 
-      <div class="xp-wrap">
-        <div class="xp-meta">
-          <span id="levelText">等級 Lv.1</span>
-          <span id="xpText">0 / 100 XP</span>
+      <div class="meter-box">
+        <div class="meter-top">
+          <span id="lvLabel">Lv.1 小芽隊</span>
+          <span id="xpLabel">0 / 100 XP</span>
         </div>
-        <div class="xp-bar">
-          <div class="xp-fill" id="xpFill"></div>
+        <div class="meter-track">
+          <div class="meter-fill" id="meterFill"></div>
         </div>
       </div>
     </div>
 
-    <div class="card">
-      <div class="section-title">
-        <span>毛孩夥伴（點已解鎖可切換陪讀）</span>
-        <span style="font-size:11px;color:var(--muted);">每升 1 級解鎖新夥伴</span>
+    <div class="panel">
+      <div class="squad-head">
+        <span>🌱 陪讀散步隊伍</span>
+        <span style="font-size:11px;color:var(--muted);">點已解鎖可帶隊</span>
       </div>
-      <div class="team-list" id="teamList"></div>
+      <div class="squad-row" id="squadRow"></div>
     </div>
 
-    <div class="card drawer" id="logDrawer">
-      <div class="section-title">
-        <span>每日進度紀錄</span>
-        <button class="btn btn-soft btn-small" id="exportCsvBtn" type="button">匯出 CSV</button>
+    <div class="panel drawer" id="logDrawer">
+      <div class="squad-head">
+        <span>📅 每日進度紀錄</span>
+        <button class="mini-btn" id="exportCsvBtn" type="button">匯出 CSV</button>
       </div>
       <table>
         <thead>
@@ -545,34 +631,34 @@
             <th>日期</th>
             <th>番茄</th>
             <th>散步</th>
-            <th>不想讀</th>
+            <th>沒能量</th>
             <th>等級</th>
           </tr>
         </thead>
-        <tbody id="logTableBody"></tbody>
+        <tbody id="logBody"></tbody>
       </table>
-      <div class="note">資料自動保存在目前瀏覽器本機；換裝置或改版前可匯出 CSV 或 JSON 備份。</div>
+      <div class="hint">進度自動保存在目前瀏覽器本機；換裝置或改版前可匯出備份。</div>
     </div>
 
-    <div class="card drawer" id="syncDrawer">
-      <div class="section-title">
-        <span>備份與 Google Sheet 同步</span>
+    <div class="panel drawer" id="syncDrawer">
+      <div class="squad-head">
+        <span>☁️ 備份與 Google Sheet 同步</span>
       </div>
-      <div class="tool-row">
-        <button class="btn btn-soft btn-small" id="exportJsonBtn" type="button">匯出完整存檔 (JSON)</button>
-        <button class="btn btn-soft btn-small" id="importJsonBtn" type="button">匯入存檔</button>
-        <button class="btn btn-soft btn-small" id="resetBtn" type="button">重置資料</button>
+      <div class="mini-btns">
+        <button class="mini-btn" id="exportJsonBtn" type="button">匯出存檔 (JSON)</button>
+        <button class="mini-btn" id="importJsonBtn" type="button">匯入存檔</button>
+        <button class="mini-btn" id="resetBtn" type="button">重置資料</button>
         <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none;" />
       </div>
       <div style="margin-top:12px;">
-        <label style="font-size:12px;font-weight:700;" for="sheetUrlInput">Google Apps Script Web App 網址（選配）</label>
+        <label style="font-size:12px;font-weight:800;" for="sheetUrlInput">Google Apps Script Web App 網址（選配）</label>
         <input type="url" id="sheetUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
-        <div class="tool-row">
-          <button class="btn btn-primary btn-small" id="saveSheetBtn" type="button">儲存網址並同步今日</button>
+        <div class="mini-btns">
+          <button class="mini-btn go" id="saveSheetBtn" type="button">儲存網址並同步</button>
         </div>
       </div>
-      <div class="note">
-        若要同步到 Google Sheet，可在試算表「擴充功能 → Apps Script」部署 <code>doPost(e)</code> 接收 JSON <code>{ date, studyCount, studyMinutes, walkCount, walkMinutes, slumpCount, treats, level, unlockedCount }</code>。
+      <div class="hint">
+        選配同步：在 Google Sheet 部署 <code>doPost(e)</code> 接收 <code>{ date, studyCount, studyMinutes, walkCount, walkMinutes, slumpCount, treats, level, unlockedCount }</code>。
       </div>
     </div>
   </div>
@@ -580,28 +666,27 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = "paws_study_walk_v1";
+    const STORAGE_KEY = "pikmin_paws_study_walk_v1";
 
-    // 第一隻貴賓、第二隻黃金獵犬，之後每隻狗品種皆不重複
     const ROSTER = [
-      { id: "poodle", name: "捲捲", breed: "貴賓", emoji: "🐩", type: "dog", lines: ["汪！捲毛陪你坐好，我們先專心一下好嗎？", "拍拍你～不想讀書也沒關係，先撐一下就吃零食！"] },
-      { id: "golden", name: "暖暖", breed: "黃金獵犬", emoji: "🦮", type: "dog", lines: ["陽光黃金獵犬報到！你已經很棒了，一步一步來～", "出去散步吹吹風也算努力喔，回來繼續陪你！"] },
-      { id: "tabby", name: "橘子", breed: "橘貓", emoji: "🐈", type: "cat", lines: ["喵～橘貓在旁邊幫你顧時間，不准偷睡覺喔。"] },
-      { id: "corgi", name: "短腿", breed: "柯基", emoji: "🐕", type: "dog", lines: ["短腿小跑步幫你加油！完成一回合就有零食囉！"] },
-      { id: "shiba", name: "豆柴", breed: "柴犬", emoji: "🐕‍🦺", type: "dog", lines: ["柴柴微笑看著你：今天也穩穩完成吧！"] },
-      { id: "calico", name: "三花", breed: "三花貓", emoji: "🐱", type: "cat", lines: ["喵嗚～累了就伸個懶腰，再回來寫兩題。"] },
-      { id: "frenchie", name: "呼嚕", breed: "法鬥", emoji: "🐶", type: "dog", lines: ["呼嚕呼嚕～法鬥陪你一起喘口氣再出發！"] },
-      { id: "husky", name: "哈士", breed: "哈士奇", emoji: "🐺", type: "dog", lines: ["哈士奇滿電待命！陪你讀書也陪你衝出門運動！"] },
-      { id: "tuxedo", name: "賓士", breed: "賓士貓", emoji: "🐈‍⬛", type: "cat", lines: ["喵～穿西裝來監督你專心了，加油！"] },
-      { id: "bichon", name: "棉花", breed: "比熊犬", emoji: "🤍", type: "dog", lines: ["像棉花糖一樣軟綿綿地陪你度過難熬的這一段～"] },
-      { id: "dachshund", name: "臘腸", breed: "臘腸犬", emoji: "🌭", type: "dog", lines: ["長長臘腸犬一路陪你走到終點，零食等著呢！"] },
-      { id: "border", name: "牧牧", breed: "邊境牧羊犬", emoji: "🐾", type: "dog", lines: ["聰明邊境牧羊犬幫你把任務拆小，一個一個解決！"] }
+      { id: "poodle", name: "林小匹", breed: "貴賓", emoji: "🐩", lines: ["汪！妹妹在草地上等你，我們先專心一下好嗎？", "拍拍你～不想讀書也沒關係，先撐一下就吃零食！"] },
+      { id: "golden", name: "林卯咪", breed: "黃金獵犬", emoji: "🦮", lines: ["陽光黃金獵犬加入！你已經很棒了，慢慢來～", "出去散步吹吹風也算努力喔，回來繼續陪你！"] },
+      { id: "tabby", name: "橘子", breed: "橘貓", emoji: "🐈", lines: ["喵～橘貓在葉子旁邊幫你顧時間，不准偷睡覺喔。"] },
+      { id: "corgi", name: "短腿", breed: "柯基", emoji: "🐕", lines: ["短腿小跑步幫你加油！完成一回合就有零食囉！"] },
+      { id: "shiba", name: "豆柴", breed: "柴犬", emoji: "🐕‍🦺", lines: ["柴柴微笑看著你：今天也穩穩完成吧！"] },
+      { id: "calico", name: "三花", breed: "三花貓", emoji: "🐱", lines: ["喵嗚～累了就伸個懶腰，再回來寫兩題。"] },
+      { id: "frenchie", name: "呼嚕", breed: "法鬥", emoji: "🐶", lines: ["呼嚕呼嚕～法鬥陪你一起喘口氣再出發！"] },
+      { id: "husky", name: "哈士", breed: "哈士奇", emoji: "🐺", lines: ["哈士奇滿電待命！陪你讀書也陪你衝出門運動！"] },
+      { id: "tuxedo", name: "賓士", breed: "賓士貓", emoji: "🐈‍⬛", lines: ["喵～穿西裝來監督你專心了，加油！"] },
+      { id: "bichon", name: "棉花", breed: "比熊犬", emoji: "🤍", lines: ["像棉花糖一樣軟綿綿地陪你度過難熬的這一段～"] },
+      { id: "dachshund", name: "臘腸", breed: "臘腸犬", emoji: "🌭", lines: ["長長臘腸犬一路陪你走到終點，零食等著呢！"] },
+      { id: "border", name: "牧牧", breed: "邊境牧羊犬", emoji: "🐾", lines: ["聰明邊境牧羊犬幫你把任務拆小，一個一個解決！"] }
     ];
 
     const SLUMP_LINES = [
       "好啦好啦拍拍你～真的好累對不對？那我們先拼一小段就好！",
       "不想讀書很正常！要不要先去散步動動身體，回來再戰？",
-      "毛孩們都站在你這邊！只要開始計時，零食就在終點等著你～",
+      "隊伍都站在你這邊！只要開始計時，零食就在終點等著你～",
       "深呼吸～先做 5 分鐘也算有開始，你比想像中厲害很多！"
     ];
 
@@ -626,7 +711,7 @@
     function defaultState() {
       const t = todayKey();
       return {
-        mode: "study", // "study" | "walk"
+        mode: "study",
         studyMinutesPreset: 25,
         walkMinutesPreset: 15,
         secondsLeft: 25 * 60,
@@ -667,9 +752,11 @@
     }
 
     function saveState() {
-      const t = todayKey();
-      if (!state.days[t]) state.days[t] = emptyDay();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      try {
+        const t = todayKey();
+        if (!state.days[t]) state.days[t] = emptyDay();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
     }
 
     function getTodayRecord() {
@@ -686,11 +773,11 @@
       showToast._t = setTimeout(() => el.classList.remove("show"), 2000);
     }
 
-    function bouncePet() {
-      const av = document.getElementById("petAvatar");
-      av.classList.remove("bounce");
+    function hopAvatar() {
+      const av = document.getElementById("avatarSpot");
+      av.classList.remove("hop");
       void av.offsetWidth;
-      av.classList.add("bounce");
+      av.classList.add("hop");
     }
 
     function xpNeeded(level) {
@@ -705,8 +792,8 @@
       return ROSTER.find(p => p.id === state.selectedId) || ROSTER[0];
     }
 
-    function setSpeech(text) {
-      document.getElementById("speechBox").textContent = text;
+    function setBubble(text) {
+      document.getElementById("bubbleBox").textContent = text;
     }
 
     function completeSession(early = false) {
@@ -720,18 +807,18 @@
         rec.walkCount += 1;
         rec.walkMinutes += actualMins;
         state.treats += 1;
-        setSpeech(`散步完成（${actualMins} 分鐘）！獲得 1 份零食，快餵毛孩吃吧～`);
-        showToast(`散步完成！獲得 1 份零食 🦴`);
+        setBubble(`散步完成（${actualMins} 分鐘）！帶回 1 份零食，快餵隊伍吧～`);
+        showToast("散步完成！獲得 1 份零食 🦴");
       } else {
         rec.studyCount += 1;
         rec.studyMinutes += actualMins;
         state.treats += 1;
-        setSpeech(`陪讀完成（${actualMins} 分鐘）！獲得 1 份零食，毛孩為你驕傲！`);
-        showToast(`番茄完成！獲得 1 份零食 🦴`);
+        setBubble(`陪讀完成（${actualMins} 分鐘）！帶回 1 份零食，隊伍超開心！`);
+        showToast("番茄完成！獲得 1 份零食 🦴");
       }
 
       state.secondsLeft = mins * 60;
-      bouncePet();
+      hopAvatar();
       saveState();
       render();
       syncToSheetIfConfigured();
@@ -745,17 +832,18 @@
       }
       state.running = true;
       const pet = getSelectedPet();
-      setSpeech(
+      setBubble(
         state.mode === "walk"
-          ? `${pet.name}（${pet.breed}）陪你出門散步動一動，專心走完這段吧！`
-          : `${pet.name}（${pet.breed}）在旁邊安靜陪你，我們一起把這段時間撐完！`
+          ? `${pet.name}（${pet.breed}）陪你出門散步探險，一起走完這段吧！`
+          : `${pet.name}（${pet.breed}）在草地上陪你，我們一起把這段撐完！`
       );
+      if (timerId) clearInterval(timerId);
       timerId = setInterval(() => {
         state.secondsLeft -= 1;
         if (state.secondsLeft <= 0) {
           completeSession(false);
         } else {
-          document.getElementById("timerDisplay").textContent = formatTime(state.secondsLeft);
+          document.getElementById("clockBox").textContent = formatTime(state.secondsLeft);
         }
       }, 1000);
       render();
@@ -783,10 +871,10 @@
       const mins = newMode === "walk" ? state.walkMinutesPreset : state.studyMinutesPreset;
       state.secondsLeft = mins * 60;
       const pet = getSelectedPet();
-      setSpeech(
+      setBubble(
         newMode === "walk"
-          ? `切換到散步運動模式！${pet.name}準備好陪你出門走走了。`
-          : `切換到陪讀番茄模式！${pet.name}陪你專心讀書囉。`
+          ? `切換到散步運動！${pet.name}準備好陪你出門走走了。`
+          : `切換到陪讀番茄！${pet.name}陪你專心讀書囉。`
       );
       saveState();
       render();
@@ -799,15 +887,15 @@
       const pet = getSelectedPet();
       const petLine = pet.lines[(state.slumpStreak - 1) % pet.lines.length];
       const slumpLine = SLUMP_LINES[(state.slumpStreak - 1) % SLUMP_LINES.length];
-      setSpeech(`${pet.emoji} ${petLine}（${slumpLine}）`);
-      bouncePet();
+      setBubble(`${pet.emoji} ${petLine}（${slumpLine}）`);
+      hopAvatar();
       saveState();
       render();
     }
 
     function handleFeed() {
       if (state.treats <= 0) {
-        setSpeech("目前沒有零食囉～完成一次陪讀或散步就能獲得零食！");
+        setBubble("目前沒有零食囉～完成一次陪讀或散步就能帶回零食！");
         showToast("還沒有零食，先完成一回合吧！");
         return;
       }
@@ -827,21 +915,21 @@
       if (leveledUp) {
         const newlyUnlocked = ROSTER[state.level - 1];
         state.selectedId = newlyUnlocked.id;
-        setSpeech(`🎉 升到 Lv.${state.level}！新夥伴「${newlyUnlocked.name}（${newlyUnlocked.breed}）」加入陪讀團啦！`);
+        setBubble(`🌸 升到 Lv.${state.level}！新夥伴「${newlyUnlocked.name}（${newlyUnlocked.breed}）」加入隊伍啦！`);
         showToast(`解鎖新夥伴：${newlyUnlocked.name}（${newlyUnlocked.breed}）！`);
       } else {
-        setSpeech(`${pet.name}吃掉零食，尾巴搖個不停！繼續加油～`);
-        showToast(`餵食成功！+25 XP`);
+        setBubble(`${pet.name}吃掉零食，開心地跳了一下！繼續加油～`);
+        showToast("餵食成功！+25 XP");
       }
 
-      bouncePet();
+      hopAvatar();
       saveState();
       render();
       syncToSheetIfConfigured();
     }
 
     function renderPresets() {
-      const row = document.getElementById("presetRow");
+      const row = document.getElementById("minRow");
       const isWalk = state.mode === "walk";
       const presets = isWalk ? [10, 15, 20, 30] : [15, 25, 45, 50];
       const currentPreset = isWalk ? state.walkMinutesPreset : state.studyMinutesPreset;
@@ -850,50 +938,37 @@
       presets.forEach(min => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "preset-chip" + (currentPreset === min ? (" active" + (isWalk ? " walk" : "")) : "");
+        btn.dataset.presetMin = String(min);
+        btn.className = "min-btn" + (currentPreset === min ? (" active" + (isWalk ? " walk" : "")) : "");
         btn.textContent = `${min} 分`;
-        btn.addEventListener("click", () => {
-          stopTimer();
-          if (isWalk) state.walkMinutesPreset = min;
-          else state.studyMinutesPreset = min;
-          state.secondsLeft = min * 60;
-          saveState();
-          render();
-        });
         row.appendChild(btn);
       });
     }
 
-    function renderTeam() {
-      const list = document.getElementById("teamList");
+    function renderSquad() {
+      const list = document.getElementById("squadRow");
       const unlockedCount = getUnlockedCount();
       list.innerHTML = "";
 
       ROSTER.forEach((pet, idx) => {
         const unlocked = idx < unlockedCount;
-        const selected = pet.id === state.selectedId;
+        const picked = pet.id === state.selectedId;
         const div = document.createElement("div");
-        div.className = "team-item" + (selected ? " selected" : "") + (!unlocked ? " locked" : "");
-        div.innerHTML = `
-          <div class="team-emoji">${unlocked ? pet.emoji : "🔒"}</div>
-          <div class="team-name">${unlocked ? pet.name : `Lv.${idx + 1} 解鎖`}</div>
-          <div class="team-breed">${unlocked ? pet.breed : "尚未解鎖"}</div>
-        `;
+        div.className = "sprout-card" + (picked ? " picked" : "") + (!unlocked ? " locked" : "");
         if (unlocked) {
-          div.addEventListener("click", () => {
-            state.selectedId = pet.id;
-            setSpeech(`${pet.emoji} ${pet.name}（${pet.breed}）現在陪你一起囉！`);
-            bouncePet();
-            saveState();
-            render();
-          });
+          div.dataset.petId = pet.id;
         }
+        div.innerHTML = `
+          <div class="sprout-icon">${unlocked ? pet.emoji : "🌱"}</div>
+          <div class="sprout-name">${unlocked ? pet.name : `Lv.${idx + 1} 芽`}</div>
+          <div class="sprout-sub">${unlocked ? pet.breed : "未解鎖"}</div>
+        `;
         list.appendChild(div);
       });
     }
 
     function renderLogTable() {
-      const tbody = document.getElementById("logTableBody");
+      const tbody = document.getElementById("logBody");
       const dates = Object.keys(state.days).sort().reverse().slice(0, 14);
       tbody.innerHTML = "";
       dates.forEach(d => {
@@ -928,12 +1003,11 @@
           getUnlockedCount()
         ].join(","));
       });
-      const blob = new Blob(["﻿" + rows.join("
-")], { type: "text/csv;charset=utf-8;" });
+      const blob = new Blob(["\uFEFF" + rows.join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `paws-log-${todayKey()}.csv`;
+      a.download = `pikmin-paws-${todayKey()}.csv`;
       a.click();
       URL.revokeObjectURL(url);
       showToast("已匯出 CSV 紀錄");
@@ -944,7 +1018,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `paws-backup-${todayKey()}.json`;
+      a.download = `pikmin-paws-backup-${todayKey()}.json`;
       a.click();
       URL.revokeObjectURL(url);
       showToast("已匯出完整存檔");
@@ -996,9 +1070,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
         });
-      } catch {
-        // 離線或網址無效時不阻斷本機使用
-      }
+      } catch {}
     }
 
     function render() {
@@ -1009,91 +1081,118 @@
       const need = xpNeeded(state.level);
       const pct = Math.min(100, Math.round((state.xp / need) * 100));
 
-      document.getElementById("todayLabel").textContent = `${t}・本地自動存檔`;
+      document.getElementById("dateSub").textContent = `${t}・草地本機存檔`;
 
-      document.getElementById("tabStudy").className = "mode-tab study" + (!isWalk ? " active" : "");
-      document.getElementById("tabWalk").className = "mode-tab walk" + (isWalk ? " active" : "");
+      document.getElementById("tabStudy").className = "mode-pill study" + (!isWalk ? " active" : "");
+      document.getElementById("tabWalk").className = "mode-pill walk" + (isWalk ? " active" : "");
 
-      const badge = document.getElementById("petBadge");
-      badge.textContent = `${pet.emoji} ${pet.breed}・${pet.name}（Lv.${state.level}）`;
-      badge.className = "pet-badge" + (isWalk ? " walk" : "");
+      const stage = document.getElementById("fieldStage");
+      stage.className = "field-stage" + (isWalk ? " walk-bg" : "");
 
-      const avatar = document.getElementById("petAvatar");
+      const rolePill = document.getElementById("rolePill");
+      rolePill.textContent = `${isWalk ? "🌿" : "🌱"} ${pet.emoji} ${pet.breed}・${pet.name}（Lv.${state.level}）`;
+
+      const avatar = document.getElementById("avatarSpot");
       avatar.textContent = isWalk ? `${pet.emoji}🏃` : pet.emoji;
-      avatar.className = "pet-avatar" + (isWalk ? " walk-mode" : "");
 
-      document.getElementById("timerDisplay").textContent = formatTime(state.secondsLeft);
+      document.getElementById("clockBox").textContent = formatTime(state.secondsLeft);
 
       const startBtn = document.getElementById("startBtn");
-      startBtn.className = "btn btn-primary" + (isWalk ? " walk" : "");
-      startBtn.textContent = state.running ? "暫停計時" : (isWalk ? "開始散步" : "開始專注");
+      startBtn.className = "toy-btn btn-go" + (isWalk ? " walk" : "");
+      startBtn.textContent = state.running ? "⏸ 暫停" : (isWalk ? "▶ 開始散步" : "▶ 開始專注");
 
       const slumpBtn = document.getElementById("slumpBtn");
-      slumpBtn.textContent = isWalk ? "😮‍💨 今天好累不想動" : "😮‍💨 我不想讀書";
+      slumpBtn.textContent = isWalk ? "😮‍💨 今天不想動" : "😮‍💨 我不想讀書";
 
-      document.getElementById("treatsVal").textContent = state.treats;
-      document.getElementById("todayStudyVal").textContent = rec.studyCount;
-      document.getElementById("todayWalkVal").textContent = `${rec.walkMinutes}m`;
-      document.getElementById("unlockedVal").textContent = `${getUnlockedCount()}/${ROSTER.length}`;
+      document.getElementById("snackVal").textContent = state.treats;
+      document.getElementById("studyVal").textContent = rec.studyCount;
+      document.getElementById("walkVal").textContent = `${rec.walkMinutes}m`;
+      document.getElementById("squadVal").textContent = `${getUnlockedCount()}/${ROSTER.length}`;
 
-      document.getElementById("levelText").textContent = `等級 Lv.${state.level}`;
-      document.getElementById("xpText").textContent = `${state.xp} / ${need} XP`;
-      document.getElementById("xpFill").style.width = `${pct}%`;
+      document.getElementById("lvLabel").textContent = `Lv.${state.level} 陪讀隊`;
+      document.getElementById("xpLabel").textContent = `${state.xp} / ${need} XP`;
+      document.getElementById("meterFill").style.width = `${pct}%`;
 
       document.getElementById("sheetUrlInput").value = state.sheetUrl || "";
 
       renderPresets();
-      renderTeam();
+      renderSquad();
       renderLogTable();
     }
 
-    document.getElementById("tabStudy").addEventListener("click", () => switchMode("study"));
-    document.getElementById("tabWalk").addEventListener("click", () => switchMode("walk"));
-    document.getElementById("startBtn").addEventListener("click", startTimer);
-    document.getElementById("slumpBtn").addEventListener("click", handleSlump);
-    document.getElementById("feedBtn").addEventListener("click", handleFeed);
-    document.getElementById("doneNowBtn").addEventListener("click", () => completeSession(true));
+    document.getElementById("appRoot").addEventListener("click", (e) => {
+      const target = e.target.closest("button, [data-preset-min], [data-pet-id], #avatarSpot");
+      if (!target) return;
 
-    document.getElementById("toggleLogBtn").addEventListener("click", () => {
-      const logDrawer = document.getElementById("logDrawer");
-      const syncDrawer = document.getElementById("syncDrawer");
-      logDrawer.classList.toggle("open");
-      if (logDrawer.classList.contains("open")) syncDrawer.classList.remove("open");
+      if (target.id === "tabStudy") {
+        switchMode("study");
+      } else if (target.id === "tabWalk") {
+        switchMode("walk");
+      } else if (target.id === "startBtn") {
+        startTimer();
+      } else if (target.id === "slumpBtn") {
+        handleSlump();
+      } else if (target.id === "feedBtn") {
+        handleFeed();
+      } else if (target.id === "finishBtn") {
+        completeSession(true);
+      } else if (target.id === "avatarSpot") {
+        const pet = getSelectedPet();
+        setBubble(`${pet.emoji} ${pet.name}開心地晃了晃葉子：一起加油吧！`);
+        hopAvatar();
+      } else if (target.dataset.presetMin) {
+        const min = Number(target.dataset.presetMin);
+        stopTimer();
+        if (state.mode === "walk") state.walkMinutesPreset = min;
+        else state.studyMinutesPreset = min;
+        state.secondsLeft = min * 60;
+        saveState();
+        render();
+      } else if (target.dataset.petId) {
+        const pet = ROSTER.find(p => p.id === target.dataset.petId);
+        if (pet) {
+          state.selectedId = pet.id;
+          setBubble(`${pet.emoji} ${pet.name}（${pet.breed}）現在帶隊陪你囉！`);
+          hopAvatar();
+          saveState();
+          render();
+        }
+      } else if (target.id === "toggleLogBtn") {
+        const logDrawer = document.getElementById("logDrawer");
+        const syncDrawer = document.getElementById("syncDrawer");
+        logDrawer.classList.toggle("open");
+        if (logDrawer.classList.contains("open")) syncDrawer.classList.remove("open");
+      } else if (target.id === "toggleSyncBtn") {
+        const logDrawer = document.getElementById("logDrawer");
+        const syncDrawer = document.getElementById("syncDrawer");
+        syncDrawer.classList.toggle("open");
+        if (syncDrawer.classList.contains("open")) logDrawer.classList.remove("open");
+      } else if (target.id === "exportCsvBtn") {
+        exportCsv();
+      } else if (target.id === "exportJsonBtn") {
+        exportJson();
+      } else if (target.id === "importJsonBtn") {
+        document.getElementById("jsonFileInput").click();
+      } else if (target.id === "resetBtn") {
+        stopTimer();
+        state = defaultState();
+        saveState();
+        setBubble("已重置為全新開始！第一隻貴賓「捲捲」陪你重新出發。");
+        render();
+        showToast("資料已重置");
+      } else if (target.id === "saveSheetBtn") {
+        state.sheetUrl = document.getElementById("sheetUrlInput").value.trim();
+        saveState();
+        syncToSheetIfConfigured();
+        showToast("已儲存同步網址");
+      }
     });
 
-    document.getElementById("toggleSyncBtn").addEventListener("click", () => {
-      const logDrawer = document.getElementById("logDrawer");
-      const syncDrawer = document.getElementById("syncDrawer");
-      syncDrawer.classList.toggle("open");
-      if (syncDrawer.classList.contains("open")) logDrawer.classList.remove("open");
-    });
-
-    document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
-    document.getElementById("exportJsonBtn").addEventListener("click", exportJson);
-    document.getElementById("importJsonBtn").addEventListener("click", () => {
-      document.getElementById("jsonFileInput").click();
-    });
     document.getElementById("jsonFileInput").addEventListener("change", (e) => {
       if (e.target.files && e.target.files[0]) {
         importJsonFile(e.target.files[0]);
         e.target.value = "";
       }
-    });
-
-    document.getElementById("resetBtn").addEventListener("click", () => {
-      stopTimer();
-      state = defaultState();
-      saveState();
-      setSpeech("已重置為全新開始！第一隻貴賓「捲捲」陪你重新出發。");
-      render();
-      showToast("資料已重置");
-    });
-
-    document.getElementById("saveSheetBtn").addEventListener("click", () => {
-      state.sheetUrl = document.getElementById("sheetUrlInput").value.trim();
-      saveState();
-      syncToSheetIfConfigured();
-      showToast("已儲存同步網址");
     });
 
     render();
