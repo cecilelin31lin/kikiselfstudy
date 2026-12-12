@@ -1,0 +1,2025 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>毛孩草地陪讀＆散步隊</title>
+  <style>
+    :root {
+      --ink: #273225;
+      --muted: #647360;
+      --leaf: #52ad46;
+      --leaf-dark: #38852e;
+      --sky-top: #cfefff;
+      --sky-mid: #eaf9e2;
+      --grass-light: #bfe896;
+      --grass-deep: #9cd46b;
+      --sun: #ffd54f;
+      --coral: #ff6f59;
+      --blue: #3498db;
+      --cream: #fffdf8;
+      --border: #cde0c1;
+      --coin: #f0b429;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 48%, var(--grass-light) 100%);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Hiragino Maru Gothic ProN", sans-serif;
+    }
+
+    button {
+      font-family: inherit;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: pointer;
+    }
+
+    input {
+      font-family: inherit;
+    }
+
+    .app {
+      max-width: 430px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding: calc(12px + var(--safe-top)) 14px calc(22px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+    }
+
+    /* 頂部精簡狀態列 */
+    .top-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: rgba(255, 253, 248, 0.92);
+      border: 2.5px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 10px;
+      box-shadow: 0 4px 0 rgba(88, 128, 72, 0.14);
+      flex-wrap: nowrap;
+      overflow-x: auto;
+    }
+
+    .hud-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11.5px;
+      font-weight: 900;
+      color: var(--ink);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .tiny-pill {
+      border: 2px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    /* 草地主舞台 */
+    .meadow-card {
+      position: relative;
+      border-radius: 30px;
+      border: 3px solid #9fd179;
+      background:
+        radial-gradient(circle at 84% 16%, #fff6b3 0%, rgba(255, 246, 179, 0) 24%),
+        linear-gradient(180deg, #d7f2ff 0%, #eefae5 52%, #c9ee9f 53%, #a7db75 100%);
+      box-shadow: 0 6px 0 #82bd54, 0 14px 28px rgba(42, 68, 28, 0.14);
+      padding: 14px 14px 16px;
+      overflow: hidden;
+      min-height: 330px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .meadow-card.walking {
+      background:
+        radial-gradient(circle at 84% 16%, #fff6b3 0%, rgba(255, 246, 179, 0) 24%),
+        linear-gradient(180deg, #c9eeff 0%, #e4f8f0 52%, #b5e6c8 53%, #8cd1a9 100%);
+      border-color: #7ec79e;
+      box-shadow: 0 6px 0 #66b086, 0 14px 28px rgba(28, 68, 52, 0.14);
+    }
+
+    /* 裝飾雲朵與草叢 */
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 999px;
+      height: 20px;
+      width: 66px;
+      top: 18px;
+      left: 16px;
+      pointer-events: none;
+    }
+    .cloud::after {
+      content: "";
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 50%;
+      top: -11px;
+      left: 12px;
+    }
+
+    .grass-tuft {
+      position: absolute;
+      bottom: 12px;
+      font-size: 18px;
+      opacity: 0.75;
+      pointer-events: none;
+    }
+    .grass-tuft.g1 { left: 14px; }
+    .grass-tuft.g2 { right: 18px; bottom: 20px; }
+    .grass-tuft.g3 { left: 26%; bottom: 8px; }
+
+    .stage-header {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .pet-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      border: 2px solid #b5dc96;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 900;
+      box-shadow: 0 3px 0 #b5dc96;
+    }
+
+    .mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #fff9db;
+      border: 2px solid #f0cc62;
+      color: #7c5800;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    /* 對話氣泡 */
+    .speech-bubble {
+      position: relative;
+      z-index: 2;
+      margin: 10px auto 4px;
+      max-width: 340px;
+      background: #fff;
+      border: 2.5px solid var(--ink);
+      border-radius: 20px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.45;
+      text-align: center;
+      box-shadow: 0 4px 0 rgba(39, 50, 37, 0.14);
+    }
+
+    /* 中央毛孩角色區 */
+    .pet-stage {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 4px 0;
+    }
+
+    .pet-visual-wrap {
+      width: 148px;
+      height: 148px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      filter: drop-shadow(0 8px 6px rgba(45, 76, 28, 0.18));
+      animation: petIdleBob 2.6s ease-in-out infinite;
+    }
+
+    .pet-visual-wrap.hop {
+      animation: petIdleBob 2.6s ease-in-out infinite, petHopKick 0.42s ease-out;
+    }
+
+    .pet-visual-inner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes petIdleBob {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-4px) rotate(-1.4deg); }
+    }
+
+    @keyframes petHopKick {
+      0% { transform: translateY(0) scale(1) rotate(0deg); }
+      40% { transform: translateY(-14px) scale(1.08) rotate(-4deg); }
+      100% { transform: translateY(0) scale(1) rotate(0deg); }
+    }
+
+    /* 主頁角落的小樹 */
+    .home-tree-spot {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .home-tree-spot svg {
+      width: 56px;
+      height: 56px;
+    }
+
+    .home-tree-spot .tree-name-tag {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 999px;
+      padding: 1px 6px;
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+
+    /* 進行中的輕量計時膠囊（僅在開始計時或選擇時顯示） */
+    .timer-strip {
+      position: relative;
+      z-index: 2;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 2px solid var(--ink);
+      border-radius: 18px;
+      padding: 10px 12px;
+      margin-top: 6px;
+    }
+
+    .timer-strip.show {
+      display: flex;
+    }
+
+    .timer-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .timer-num {
+      font-size: 22px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-mini-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .min-pill {
+      border: 1.5px solid #c5dbb8;
+      background: #f5fbf0;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .min-pill.active {
+      background: var(--leaf);
+      border-color: var(--leaf-dark);
+      color: #fff;
+    }
+
+    .custom-min-row {
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+    .custom-min-row.show {
+      display: flex;
+    }
+
+    .custom-min-row input {
+      width: 64px;
+      border: 1.5px solid #c5dbb8;
+      border-radius: 10px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .ctrl-pill {
+      border: 2px solid var(--ink);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .ctrl-pill.go {
+      background: var(--leaf);
+      color: #fff;
+    }
+
+    /* 成果展示區 */
+    .achieve-card {
+      border-radius: 22px;
+      border: 2.5px solid var(--border);
+      background: rgba(255, 253, 248, 0.92);
+      padding: 10px 12px;
+      box-shadow: 0 4px 0 rgba(88, 128, 72, 0.1);
+    }
+
+    .ach-title {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .ach-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .ach-tile {
+      flex-shrink: 0;
+      width: 56px;
+      text-align: center;
+    }
+
+    .ach-tile svg {
+      width: 44px;
+      height: 44px;
+    }
+
+    .ach-name {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ach-tile.current .ach-name {
+      color: var(--leaf-dark);
+    }
+
+    /* 底部按鈕 */
+    .bottom-dock {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dock-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .dock-btn {
+      border: 2.5px solid var(--ink);
+      border-radius: 22px;
+      padding: 14px 12px;
+      font-size: 15px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease;
+    }
+
+    .dock-btn.full {
+      width: 100%;
+    }
+
+    .dock-btn:active {
+      transform: translateY(3px);
+    }
+
+    .dock-energy {
+      background: #fff2e8;
+      color: #b5451b;
+      box-shadow: 0 5px 0 #d89b7e;
+    }
+
+    .dock-pet {
+      background: #eefbe0;
+      color: #26641e;
+      box-shadow: 0 5px 0 #7ec258;
+    }
+
+    .dock-park {
+      background: #e8f6ff;
+      color: #1a5e82;
+      box-shadow: 0 5px 0 #7ec0e0;
+    }
+
+    /* 彈出選單遮罩與卡片 */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 34, 22, 0.42);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 60;
+      padding: 12px calc(12px + var(--safe-bottom));
+    }
+
+    .sheet-backdrop.open {
+      display: flex;
+    }
+
+    .sheet-card {
+      width: 100%;
+      max-width: 430px;
+      background: var(--cream);
+      border: 3px solid var(--ink);
+      border-radius: 28px;
+      padding: 16px;
+      box-shadow: 0 8px 0 rgba(39, 50, 37, 0.2);
+      max-height: 82dvh;
+      overflow-y: auto;
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .sheet-title {
+      font-size: 16px;
+      font-weight: 900;
+      margin: 0;
+    }
+
+    .close-btn {
+      border: 2px solid var(--ink);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .choice-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      background: #fff;
+      border: 2.5px solid var(--border);
+      border-bottom-width: 5px;
+      border-radius: 20px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .choice-btn strong {
+      display: block;
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .choice-btn span {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .choice-emoji {
+      font-size: 26px;
+      flex-shrink: 0;
+    }
+
+    .shop-box {
+      background: #fff9e3;
+      border: 2px solid #f0cf6b;
+      border-radius: 20px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .shop-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .shop-row:first-child {
+      margin-top: 0;
+    }
+
+    .shop-btn {
+      border: 2px solid #8a5d00;
+      background: var(--sun);
+      color: #3a2700;
+      border-radius: 14px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 900;
+      box-shadow: 0 3px 0 #c79a20;
+      white-space: nowrap;
+    }
+
+    .shop-btn.feed {
+      background: #cdeec0;
+      border-color: #5a9e3f;
+      color: #1f4a14;
+      box-shadow: 0 3px 0 #7cbf5e;
+    }
+
+    .stock-text {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .growth-bar {
+      height: 10px;
+      background: #f0e5be;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .growth-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #57b846, #f5b82e);
+      transition: width 0.25s ease;
+    }
+
+    .roster-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .roster-tile {
+      position: relative;
+      background: #fff;
+      border: 2px solid var(--border);
+      border-bottom-width: 4px;
+      border-radius: 18px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .roster-tile.active {
+      background: #eefbe0;
+      border-color: var(--leaf);
+    }
+
+    .roster-tile.locked {
+      opacity: 0.48;
+      background: #f4f6f2;
+    }
+
+    .roster-tile .growing-badge {
+      position: absolute;
+      top: -6px;
+      right: -4px;
+      background: var(--coral);
+      color: #fff;
+      font-size: 8.5px;
+      font-weight: 900;
+      padding: 2px 5px;
+      border-radius: 999px;
+      box-shadow: 0 2px 0 rgba(0,0,0,0.15);
+    }
+
+    .roster-name {
+      font-size: 12px;
+      font-weight: 900;
+      margin-top: 4px;
+    }
+
+    .roster-breed {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .tree-stage-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #eefaf1;
+      border: 2px solid #bfe2c8;
+      border-radius: 20px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .tree-stage-visual {
+      width: 96px;
+      height: 96px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .tree-info {
+      flex: 1;
+    }
+
+    .tree-info-name {
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .tree-info-stage {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+
+    th, td {
+      padding: 7px 3px;
+      border-bottom: 1px solid #e6efe0;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .settings-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .settings-row label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .settings-row input {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .settings-btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .sync-status {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(84px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(16px);
+      background: var(--ink);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 90;
+      white-space: nowrap;
+      max-width: 88vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="appRoot">
+    <!-- 頂部狀態列 -->
+    <div class="top-hud">
+      <div class="hud-chip">🪙 <span id="hudCoins">0</span></div>
+      <div class="hud-chip">🐶 <span id="hudPetCount">1/15</span></div>
+      <div class="hud-chip">🌳 <span id="hudTreeCount">1/15</span></div>
+      <div class="hud-right">
+        <button class="tiny-pill" id="openSyncBtn" type="button">⚙️ 同步</button>
+        <button class="tiny-pill" id="openLogBtn" type="button">📅 紀錄</button>
+      </div>
+    </div>
+
+    <!-- 主畫面：草地與毛孩 -->
+    <section class="meadow-card" id="meadowCard">
+      <div class="cloud"></div>
+      <div class="grass-tuft g1">🌿</div>
+      <div class="grass-tuft g2">🌱</div>
+      <div class="grass-tuft g3">🌼</div>
+
+      <div class="home-tree-spot" id="homeTreeSpot">
+        <div id="homeTreeVisual"></div>
+        <div class="tree-name-tag" id="homeTreeName">-</div>
+      </div>
+
+      <div class="stage-header">
+        <div class="pet-tag" id="petTag">🌱 妹妹・貴賓</div>
+        <div class="mode-badge" id="modeBadge">草地休息中</div>
+      </div>
+
+      <div class="speech-bubble" id="speechBubble">
+        汪！今天也在草地上陪你～沒電了就點左下角「沒能量了～」找我吧！
+      </div>
+
+      <div class="pet-stage">
+        <div class="pet-visual-wrap" id="petVisual" role="button" tabindex="0" aria-label="拍拍小狗">
+          <div class="pet-visual-inner" id="petVisualInner"></div>
+        </div>
+      </div>
+
+      <!-- 當使用者選擇「一起讀書」或「一起散步」時顯示倒數控制 -->
+      <div class="timer-strip" id="timerStrip">
+        <div class="timer-top-row">
+          <div>
+            <div style="font-size:10px;font-weight:800;color:var(--muted);" id="timerModeLabel">陪讀番茄</div>
+            <div class="timer-num" id="timerClock">15:00</div>
+          </div>
+          <div class="timer-mini-group">
+            <button class="ctrl-pill go" id="toggleTimerBtn" type="button">開始</button>
+            <button class="ctrl-pill" id="finishSessionBtn" type="button">完成</button>
+          </div>
+        </div>
+        <div class="timer-mini-group" id="presetChips"></div>
+        <div class="custom-min-row" id="customMinRow">
+          <input type="number" min="1" max="240" id="customMinInput" placeholder="分鐘" />
+          <button class="ctrl-pill" id="applyCustomMinBtn" type="button">套用</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 成果展示區：已解鎖的狗與樹 -->
+    <section class="achieve-card">
+      <div class="ach-title">🐶 狗狗夥伴</div>
+      <div class="ach-scroll" id="achPetScroll"></div>
+      <div class="ach-title" style="margin-top:10px;">🌳 公園樹木</div>
+      <div class="ach-scroll" id="achTreeScroll"></div>
+    </section>
+
+    <!-- 底部主按鈕 -->
+    <div class="bottom-dock">
+      <button class="dock-btn dock-energy full" id="openEnergyBtn" type="button">🔋 沒能量了～</button>
+      <div class="dock-row">
+        <button class="dock-btn dock-pet" id="openPetMenuBtn" type="button">🐾 毛孩選單</button>
+        <button class="dock-btn dock-park" id="openParkBtn" type="button">🌳 公園</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 1：沒能量了～（問一起讀書或散步，或聽打氣） -->
+  <div class="sheet-backdrop" id="energySheet">
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <h2 class="sheet-title" id="energyModalTitle">🐩 妹妹問你：</h2>
+        <button class="close-btn" data-close="energySheet" type="button">關閉</button>
+      </div>
+      <p style="margin:0 0 12px;font-size:13px;font-weight:800;line-height:1.5;" id="energyQuestion">
+        沒能量了嗎？要不要我陪你一起讀書，還是陪你出去散步動一動？
+      </p>
+      <div class="choice-list">
+        <button class="choice-btn" id="chooseStudyBtn" type="button">
+          <div>
+            <strong>📚 一起讀書（番茄鐘）</strong>
+            <span>依專注時長賺金幣，可以去商店換零食／肥料</span>
+          </div>
+          <div class="choice-emoji">📖</div>
+        </button>
+        <button class="choice-btn" id="chooseWalkBtn" type="button">
+          <div>
+            <strong>🌿 一起散步動一動</strong>
+            <span>依專注時長賺金幣，可以去商店換零食／肥料</span>
+          </div>
+          <div class="choice-emoji">🏃</div>
+        </button>
+        <button class="choice-btn" id="chooseCheerBtn" type="button">
+          <div>
+            <strong>💛 先不計時，只想聽打氣</strong>
+            <span>免費、不計時，讓小狗陪你喘口氣</span>
+          </div>
+          <div class="choice-emoji">✨</div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 2：毛孩選單（商店＋餵食＋查看／切換毛孩列表） -->
+  <div class="sheet-backdrop" id="petSheet">
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <h2 class="sheet-title">🐾 毛孩夥伴＆商店</h2>
+        <button class="close-btn" data-close="petSheet" type="button">關閉</button>
+      </div>
+
+      <div class="shop-box">
+        <div class="shop-row">
+          <div class="stock-text">🪙 金幣：<span id="menuCoins">0</span></div>
+        </div>
+        <div class="shop-row">
+          <div class="stock-text">🦴 零食庫存：<span id="menuSnackStock">0</span> 份</div>
+          <button class="shop-btn" id="buySnackBtn" type="button">購買零食 (10🪙)</button>
+        </div>
+        <div class="shop-row">
+          <div class="stock-text">目前成長中：<span id="menuGrowingPet">-</span></div>
+          <button class="shop-btn feed" id="doFeedBtn" type="button">餵零食</button>
+        </div>
+        <div class="growth-bar">
+          <div class="growth-fill" id="menuGrowthFill"></div>
+        </div>
+        <div style="font-size:11px;font-weight:700;color:var(--muted);margin-top:4px;" id="menuGrowthText">餵食 0 / 10 次</div>
+      </div>
+
+      <div style="font-size:13px;font-weight:900;margin-bottom:8px;">毛孩列表（點已解鎖可切換草地上顯示的夥伴）</div>
+      <div class="roster-grid" id="rosterGrid"></div>
+    </div>
+  </div>
+
+  <!-- 彈窗 3：公園（種樹／施肥） -->
+  <div class="sheet-backdrop" id="parkSheet">
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <h2 class="sheet-title">🌳 散步的公園</h2>
+        <button class="close-btn" data-close="parkSheet" type="button">關閉</button>
+      </div>
+
+      <div class="shop-box">
+        <div class="shop-row">
+          <div class="stock-text">🪙 金幣：<span id="parkCoins">0</span></div>
+        </div>
+        <div class="shop-row">
+          <div class="stock-text">🌱 肥料庫存：<span id="parkFertStock">0</span> 份</div>
+          <button class="shop-btn" id="buyFertBtn" type="button">購買肥料 (10🪙)</button>
+        </div>
+      </div>
+
+      <div class="tree-stage-area">
+        <div class="tree-stage-visual" id="parkTreeVisual"></div>
+        <div class="tree-info">
+          <div class="tree-info-name" id="parkTreeName">-</div>
+          <div class="tree-info-stage" id="parkTreeStage">樹苗</div>
+          <div class="growth-bar">
+            <div class="growth-fill" id="parkGrowthFill"></div>
+          </div>
+          <div style="font-size:11px;font-weight:700;color:var(--muted);margin-top:4px;" id="parkGrowthText">施肥 0 / 10 次</div>
+        </div>
+      </div>
+      <button class="shop-btn feed" id="doFertilizeBtn" type="button" style="width:100%;margin-bottom:14px;">🌱 施肥</button>
+
+      <div style="font-size:13px;font-weight:900;margin-bottom:8px;">已長成的樹（公園收藏）</div>
+      <div class="roster-grid" id="treeGrid"></div>
+    </div>
+  </div>
+
+  <!-- 彈窗 4：每日紀錄 -->
+  <div class="sheet-backdrop" id="logSheet">
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <h2 class="sheet-title">📅 每日紀錄</h2>
+        <button class="close-btn" data-close="logSheet" type="button">關閉</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>日期</th>
+            <th>讀書</th>
+            <th>散步</th>
+            <th>沒電</th>
+            <th>金幣</th>
+          </tr>
+        </thead>
+        <tbody id="logTbody"></tbody>
+      </table>
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button class="ctrl-pill" id="exportCsvBtn" type="button">匯出 CSV</button>
+        <button class="ctrl-pill" id="resetAllBtn" type="button">重置資料</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 5：同步設定 -->
+  <div class="sheet-backdrop" id="syncSheet">
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <h2 class="sheet-title">⚙️ 跨裝置同步設定</h2>
+        <button class="close-btn" data-close="syncSheet" type="button">關閉</button>
+      </div>
+      <div class="settings-row">
+        <label>Google Apps Script 網址（Web App URL）</label>
+        <input type="text" id="syncUrlInput" placeholder="https://script.google.com/macros/s/xxxx/exec" />
+      </div>
+      <div class="settings-row">
+        <label>驗證金鑰（跟 Code.gs 裡的 SECRET 要一樣）</label>
+        <input type="text" id="syncSecretInput" placeholder="自己設一組字串" />
+      </div>
+      <div class="settings-btn-row">
+        <button class="ctrl-pill go" id="saveSyncBtn" type="button">儲存設定</button>
+        <button class="ctrl-pill" id="pullSyncBtn" type="button">立即下載雲端進度</button>
+        <button class="ctrl-pill" id="pushSyncBtn" type="button">立即上傳目前進度</button>
+      </div>
+      <div class="sync-status" id="syncStatusText">尚未設定同步。</div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "grass_paws_companion_v5";
+    const SYNC_CONFIG_KEY = "grass_paws_sync_config_v1";
+    const MIN_PRESETS = [15, 30, 50, 90];
+    const MIN_PER_COIN = 15;
+    const SNACK_COST = 10;
+    const FERT_COST = 10;
+    const FEED_TO_MAX = 10;
+
+    // 15 隻狗，第1隻貴賓妹妹、第2隻黃金獵犬金金，品種完全不重複
+    const PETS = [
+      {
+        id: "poodle",
+        name: "妹妹",
+        breed: "貴賓",
+        fur: "#f7e6cf",
+        furShade: "#e3c59e",
+        ear: "#edd0ab",
+        ask: "沒能量了嗎？要不要我陪你一起讀書，還是陪你出去散步？",
+        cheer: [
+          "汪，妹妹幫你順順毛～上次只差那麼一點點，不是你不夠好，只是這次我們再往前一小步就好。",
+          "你的筆記、你的間隔複習，妹妹都有偷偷看到喔，知道你一直很努力，今天也先喘口氣吧！",
+          "別人看公式背答案，你看的是整個因果邏輯——這份理解力，妹妹相信遲早會被看見的。"
+        ]
+      },
+      {
+        id: "golden",
+        name: "金金",
+        breed: "黃金獵犬",
+        fur: "#f5be58",
+        furShade: "#d99b32",
+        ear: "#e3a63b",
+        ask: "沒電了對吧？金金陪你讀書一段，還是陪你出門走走吹風？",
+        cheer: [
+          "嗨！金金用力搖尾巴幫你加油！從五專走到現在，每一步都不是白走的，今天先讓自己休息一下吧！",
+          "金金記得你最愛問『為什麼』，不只是想要答案——這種腦袋，考試考不走，它會一直陪你往前。",
+          "差一點點不是沒有、是很近了！金金在，我們再衝一次！"
+        ]
+      },
+      {
+        id: "corgi",
+        name: "短腿",
+        breed: "柯基",
+        fur: "#f29d4b",
+        furShade: "#cf7a2b",
+        ear: "#e08938",
+        ask: "短腿小跑步過來囉！要一起專心讀書，還是出去散步動一動？",
+        cheer: [
+          "短腿腿短腦袋快！線代、統計你本來就比別人上手，這種硬底子不會因為一次考試就不見。",
+          "你習慣把東西拆解到最小單位再組回去，這招用在讀書上超好用，短腿看好你！",
+          "不是靠蒙的，是靠算的——你的底子扎實，短腿陪你再算一次就好。"
+        ]
+      },
+      {
+        id: "shiba",
+        name: "豆柴",
+        breed: "柴犬",
+        fur: "#eb8338",
+        furShade: "#c4621d",
+        ear: "#d97128",
+        ask: "柴柴歪頭看著你：要一起開始讀書，還是去散步換換心情？",
+        cheer: [
+          "柴柴歪頭：你從來不喜歡只背答案，你要的是搞懂為什麼——這次也一樣，懂了就不會忘。",
+          "別人死記公式會忘，你理解邏輯會記住一輩子，柴柴覺得你的方法才是對的。",
+          "不用急著衝快，柴柴陪你把道理想通，想通了，題目就只是換個樣子考同一件事。"
+        ]
+      },
+      {
+        id: "frenchie",
+        name: "呼嚕",
+        breed: "法鬥",
+        fur: "#8c7a6b",
+        furShade: "#6b5b4e",
+        ear: "#756456",
+        ask: "呼嚕呼嚕～法鬥陪你！要一起讀書，還是散步放鬆一下？",
+        cheer: [
+          "呼嚕呼嚕～你明明沒走一般高中那條路，進中正之後還是跟第一志願出身的同學比肩、甚至名列前茅，這種實力是真的，不是運氣。",
+          "你習慣的路本來就比較不一樣，但每次繞過去，你都走得比別人扎實，呼嚕都看在眼裡。",
+          "你早就證明過自己可以在『不被看好』的起點，走到前面——這次也只是同一件事再做一次而已。"
+        ]
+      },
+      {
+        id: "husky",
+        name: "哈士",
+        breed: "哈士奇",
+        fur: "#8fb3d9",
+        furShade: "#688fb8",
+        ear: "#5a7ea6",
+        ask: "哈士奇準備好了！要一起陪讀衝刺，還是出門散步探險？",
+        cheer: [
+          "嗷嗚！你顧過那麼多實驗數據、追蹤過那麼細的行為指標，讀書這種事，對你來說只是換一種資料在分析！",
+          "做研究時你能沉住氣一筆一筆核對，這份耐性，用在準備考試上一樣管用。",
+          "哈士奇陪你衝刺！你連實驗設計都處理得來，這點範圍難不倒你！"
+        ]
+      },
+      {
+        id: "bichon",
+        name: "棉花",
+        breed: "比熊犬",
+        fur: "#ffffff",
+        furShade: "#e5e9f0",
+        ear: "#f2f4f8",
+        ask: "棉花糖小狗陪你～要一起讀書，還是散步曬太陽呢？",
+        cheer: [
+          "棉花拍拍你～平日深度複習、假日吸收新知，你這套節奏本來就很穩，穩穩走，不用跟別人比速度。",
+          "你把知識整理進 Notion 的時候，棉花都在旁邊看，那麼仔細的人，不會輕易被打倒的。",
+          "累的時候不是退步，是身體在提醒你該喘口氣，棉花陪你慢慢來。"
+        ]
+      },
+      {
+        id: "dachshund",
+        name: "臘腸",
+        breed: "臘腸犬",
+        fur: "#a85a32",
+        furShade: "#82401e",
+        ear: "#733718",
+        ask: "長長臘腸犬來陪你囉！要一起讀書，還是散步走走？",
+        cheer: [
+          "別人花更久的時間，你 2.5 年就把大學唸完了——臘腸腿短但也知道，你的步伐本來就比別人快一截。",
+          "一步一步看起來慢，但你其實一直都比預期走得快，臘腸陪你繼續這樣走。",
+          "你早就示範過『提早達標』是什麼樣子，這次，臘腸相信你也可以。"
+        ]
+      },
+      {
+        id: "border",
+        name: "牧牧",
+        breed: "邊境牧羊犬",
+        fur: "#4a5568",
+        furShade: "#2d3748",
+        ear: "#2d3748",
+        ask: "牧牧幫你顧隊伍！要一起讀書專心，還是出門散步運動？",
+        cheer: [
+          "把整座山拆成一小段一小段走，本來就是你最擅長的事，牧牧幫你顧著隊伍，一段一段來。",
+          "大範圍不用一次吞下去，你最知道怎麼拆解——牧牧在旁邊看著進度，別急。",
+          "你一直都是那個把複雜東西梳理清楚的人，這次的範圍，也只是另一份要拆解的資料而已。"
+        ]
+      },
+      {
+        id: "pomeranian",
+        name: "澎澎",
+        breed: "博美犬",
+        fur: "#ffb347",
+        furShade: "#e38e22",
+        ear: "#f09d30",
+        ask: "毛澎澎博美來打氣！要一起讀書，還是散步動一動？",
+        cheer: [
+          "澎澎轉圈圈幫你加油！你申請過的獎學金、研究補助，都是別人審核過、蓋章認證你很強的證據，不是自己說說而已！",
+          "有人願意拿錢支持你做研究，代表你的實力早就被看見了，澎澎要你記得這件事。",
+          "你不是突然冒出來的，你是一路被肯定過來的，澎澎陪你把這次也拿下！"
+        ]
+      },
+      {
+        id: "samoyed",
+        name: "微笑",
+        breed: "薩摩耶",
+        fur: "#fffdf7",
+        furShade: "#e8e2d5",
+        ear: "#f2ece1",
+        ask: "微笑天使薩摩耶陪你～要一起讀書，還是散步吹風？",
+        cheer: [
+          "微笑想跟你說，精神科醫師只是你路上的一站，不是終點，不用把全部壓力都塞進這一次考試裡。",
+          "你想做的事那麼遠、那麼大，眼前這一步，只是往前挪一點點而已，微笑陪你慢慢走。",
+          "不管這次結果怎樣，你心裡那個想做認知神經科學的自己，都不會不見，微笑先抱抱你。"
+        ]
+      },
+      {
+        id: "beagle",
+        name: "米格",
+        breed: "米格魯",
+        fur: "#e6a15c",
+        furShade: "#c47d39",
+        ear: "#7a4924",
+        ask: "米格魯聞到零食的味道了！要一起讀書，還是去散步？",
+        cheer: [
+          "米格魯鼻子靈，聞得出來你對『為什麼』特別敏感——這種好奇心，是你最特別的地方，別人學不來。",
+          "你對腦科學、對 AI 怎麼幫助人這些問題感興趣，這份好奇心考試考不出來，但它才是真正厲害的地方。",
+          "垂耳拍拍你～不管讀書還是考試，有這麼會問問題的腦袋，米格覺得你穩贏的。"
+        ]
+      },
+      {
+        id: "schnauzer",
+        name: "泥泥",
+        breed: "雪納瑞",
+        fur: "#9aa0a6",
+        furShade: "#6e7378",
+        ear: "#55595c",
+        ask: "泥泥推推鬍子看著你：沒電了嗎？要不要我陪你讀書，還是出去散步透透氣？",
+        cheer: [
+          "泥泥推推眼鏡：你對 AI 怎麼幫上精神疾患治療這麼有興趣，這不是分心，是你比別人早看到一步的方向。",
+          "別人覺得冷門的腦影像、電生理，你覺得有趣——這份敏銳，以後會變成你的武器，不是現在的累贅。",
+          "泥泥覺得，會對『還沒被做熟』的領域感興趣的人，通常都是走得比較前面的那種，你就是。"
+        ]
+      },
+      {
+        id: "taiwandog",
+        name: "黑哥",
+        breed: "台灣土狗",
+        fur: "#4a3826",
+        furShade: "#2e2117",
+        ear: "#241a12",
+        ask: "黑哥搖搖尾巴蹭過來：沒力了吼？要一起讀書衝一波，還是先出去走走？",
+        cheer: [
+          "黑哥是在地長大的狗，知道起點普通不代表走不遠——你從五專一路拼到現在，早就證明過這件事了。",
+          "別人看你的路覺得繞，黑哥看是你每一步都踩得比較實在，繞路的人，通常走得比較穩。",
+          "不被看好沒關係，黑哥也是這樣長大的，照樣罩得住，你也一樣。"
+        ]
+      },
+      {
+        id: "tabbydog",
+        name: "花花",
+        breed: "虎斑犬",
+        fur: "#d98a3d",
+        furShade: "#a8631f",
+        ear: "#8f5219",
+        stripes: true,
+        ask: "花花歪頭看你：沒電了喔？要一起讀書，還是出去散步放風一下？",
+        cheer: [
+          "花花身上花紋多，才知道一個人也可以同時喜歡很多東西——心理、神經科學、AI，這些不衝突，是你獨有的組合。",
+          "別人只能選一條路，你偏偏把好幾個興趣兜在一起走，花花覺得這樣很酷。",
+          "廣泛不是不專心，是你還在找最適合自己的那個交叉點，花花陪你慢慢找。"
+        ]
+      }
+    ];
+
+    // 15 種樹，不重複
+    const TREES = [
+      { id: "pine", name: "松樹", trunk: "#6b4a2f", leaf: "#2f5233", accent: null },
+      { id: "maple", name: "楓樹", trunk: "#6b4a2f", leaf: "#d1495b", accent: null },
+      { id: "sakura", name: "櫻花樹", trunk: "#5c4033", leaf: "#f7b2c4", accent: "#ff8fab" },
+      { id: "bamboo", name: "竹子", trunk: "#8bc34a", leaf: "#c5e1a5", accent: null },
+      { id: "willow", name: "柳樹", trunk: "#6b4a2f", leaf: "#8fae67", accent: null },
+      { id: "banyan", name: "榕樹", trunk: "#5a4632", leaf: "#3f6b35", accent: null },
+      { id: "oak", name: "橡樹", trunk: "#5c4228", leaf: "#4b6b3a", accent: null },
+      { id: "osmanthus", name: "桂花樹", trunk: "#5c4430", leaf: "#52753f", accent: "#f4d35e" },
+      { id: "tungtree", name: "油桐樹", trunk: "#5a4330", leaf: "#4f7942", accent: "#ffffff" },
+      { id: "acacia", name: "相思樹", trunk: "#5c4228", leaf: "#6b8e4e", accent: "#ffd54f" },
+      { id: "bishopwood", name: "茄苳樹", trunk: "#5a4330", leaf: "#3c5a35", accent: null },
+      { id: "plum", name: "梅樹", trunk: "#5c4430", leaf: "#6b8c5a", accent: "#ffd6e8" },
+      { id: "apple", name: "蘋果樹", trunk: "#6b4a2f", leaf: "#4f7942", accent: "#d1495b" },
+      { id: "lemon", name: "檸檬樹", trunk: "#6b4a2f", leaf: "#4f7942", accent: "#ffd54f" },
+      { id: "cedar", name: "杉木", trunk: "#6b4a2f", leaf: "#2d4a2b", accent: null }
+    ];
+
+    // 可愛手繪風格 SVG 小狗（頭頂皮克敏小芽，依餵食次數長大）
+    function renderDogSvg(pet, tier, isWalking) {
+      const sproutHeight = tier >= 3 ? 22 : tier >= 2 ? 18 : 14;
+      const hasFlower = tier >= 3;
+      const stripes = pet.stripes
+        ? `<path d="M64 98 q8 -10 16 0" stroke="${pet.furShade}" stroke-width="4" fill="none" stroke-linecap="round" />
+           <path d="M90 102 q8 -10 16 0" stroke="${pet.furShade}" stroke-width="4" fill="none" stroke-linecap="round" />
+           <path d="M56 66 q6 -6 12 0" stroke="${pet.furShade}" stroke-width="3" fill="none" stroke-linecap="round" />`
+        : "";
+      return `
+        <svg viewBox="0 0 160 160" width="144" height="144" xmlns="http://www.w3.org/2000/svg">
+          <!-- 草地陰影 -->
+          <ellipse cx="80" cy="142" rx="44" ry="10" fill="rgba(56, 102, 34, 0.24)" />
+
+          <!-- 頭頂皮克敏小芽 -->
+          <path d="M80 42 C78 28, 76 22, 74 16" stroke="#479e39" stroke-width="4.5" stroke-linecap="round" fill="none" />
+          ${
+            hasFlower
+              ? `<circle cx="74" cy="14" r="7" fill="#ff7b89" />
+                 <circle cx="74" cy="14" r="3" fill="#ffe066" />`
+              : `<ellipse cx="64" cy="15" rx="11" ry="6" transform="rotate(-18 64 15)" fill="#63c74d" stroke="#3c872e" stroke-width="2" />
+                 <ellipse cx="85" cy="15" rx="11" ry="6" transform="rotate(18 85 15)" fill="#63c74d" stroke="#3c872e" stroke-width="2" />`
+          }
+
+          <!-- 尾巴（持續搖尾巴動畫） -->
+          <path d="M112 106 Q134 86 128 70" stroke="${pet.furShade}" stroke-width="8" stroke-linecap="round" fill="none">
+            <animateTransform attributeName="transform" type="rotate" values="0 112 106; 14 112 106; -6 112 106; 10 112 106; 0 112 106" dur="2.4s" repeatCount="indefinite" />
+          </path>
+
+          <!-- 身體 -->
+          <ellipse cx="82" cy="112" rx="34" ry="26" fill="${pet.fur}" stroke="#273225" stroke-width="3" />
+          <ellipse cx="78" cy="116" rx="22" ry="16" fill="${pet.furShade}" opacity="0.35" />
+          ${stripes}
+
+          <!-- 四隻小腳（散步時前後擺動） -->
+          <rect x="${isWalking ? 52 : 56}" y="126" width="12" height="16" rx="6" fill="${pet.fur}" stroke="#273225" stroke-width="3" />
+          <rect x="${isWalking ? 94 : 90}" y="126" width="12" height="16" rx="6" fill="${pet.fur}" stroke="#273225" stroke-width="3" />
+
+          <!-- 垂耳／立耳 -->
+          <ellipse cx="46" cy="76" rx="12" ry="22" transform="rotate(16 46 76)" fill="${pet.ear}" stroke="#273225" stroke-width="3" />
+          <ellipse cx="108" cy="76" rx="12" ry="22" transform="rotate(-16 108 76)" fill="${pet.ear}" stroke="#273225" stroke-width="3" />
+
+          <!-- 頭部 -->
+          <circle cx="77" cy="74" r="33" fill="${pet.fur}" stroke="#273225" stroke-width="3" />
+
+          <!-- 腮紅 -->
+          <ellipse cx="56" cy="82" rx="6" ry="4" fill="#ff9aa2" opacity="0.7" />
+          <ellipse cx="98" cy="82" rx="6" ry="4" fill="#ff9aa2" opacity="0.7" />
+
+          <!-- 眼睛 -->
+          <circle cx="65" cy="70" r="5" fill="#273225" />
+          <circle cx="89" cy="70" r="5" fill="#273225" />
+          <circle cx="63.5" cy="68.2" r="1.8" fill="#ffffff" />
+          <circle cx="87.5" cy="68.2" r="1.8" fill="#ffffff" />
+
+          <!-- 鼻子與微笑嘴 -->
+          <ellipse cx="77" cy="79" rx="5.5" ry="4" fill="#273225" />
+          <path d="M69 86 Q77 94 85 86" stroke="#273225" stroke-width="3" stroke-linecap="round" fill="none" />
+
+          ${isWalking ? `<text x="112" y="48" font-size="18">🌿</text>` : ""}
+        </svg>
+      `;
+    }
+
+    // 樹木 SVG：tier 1 樹苗／2 小樹／3 大樹
+    function renderTreeSvg(tree, tier) {
+      if (tier <= 1) {
+        return `
+          <svg viewBox="0 0 120 140" width="96" height="96" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="60" cy="130" rx="30" ry="8" fill="rgba(56,102,34,0.2)" />
+            <rect x="57" y="92" width="6" height="30" rx="3" fill="${tree.trunk}" />
+            <ellipse cx="60" cy="88" rx="15" ry="11" fill="${tree.leaf}" />
+          </svg>
+        `;
+      } else if (tier === 2) {
+        return `
+          <svg viewBox="0 0 120 140" width="108" height="108" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="60" cy="132" rx="36" ry="9" fill="rgba(56,102,34,0.2)" />
+            <rect x="54" y="82" width="12" height="46" rx="5" fill="${tree.trunk}" />
+            <ellipse cx="60" cy="68" rx="28" ry="24" fill="${tree.leaf}" />
+          </svg>
+        `;
+      }
+      let accentDots = "";
+      if (tree.accent) {
+        const pts = [
+          [40, 54], [92, 50], [62, 36], [50, 78], [86, 82], [68, 92]
+        ];
+        accentDots = pts
+          .map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${tree.accent}" />`)
+          .join("");
+      }
+      return `
+        <svg viewBox="0 0 140 160" width="128" height="128" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="70" cy="150" rx="42" ry="10" fill="rgba(56,102,34,0.22)" />
+          <rect x="62" y="98" width="16" height="54" rx="6" fill="${tree.trunk}" />
+          <ellipse cx="70" cy="70" rx="40" ry="34" fill="${tree.leaf}" />
+          <ellipse cx="48" cy="86" rx="22" ry="18" fill="${tree.leaf}" opacity="0.85" />
+          <ellipse cx="92" cy="86" rx="22" ry="18" fill="${tree.leaf}" opacity="0.85" />
+          ${accentDots}
+        </svg>
+      `;
+    }
+
+    function tierFromFeedCount(feedCount) {
+      if (feedCount >= 8) return 3;
+      if (feedCount >= 4) return 2;
+      return 1;
+    }
+
+    function todayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function emptyDay() {
+      return { studyCount: 0, walkCount: 0, lowEnergyCount: 0, coinsEarned: 0 };
+    }
+
+    function defaultState() {
+      const t = todayStr();
+      return {
+        coins: 0,
+        snackStock: 0,
+        fertStock: 0,
+        unlockedPets: 1,
+        unlockedTrees: 1,
+        dogFeedCount: 0,
+        treeFeedCount: 0,
+        selectedPetId: "poodle",
+        activityMode: "idle", // "idle" | "study" | "walk"
+        studyMin: 15,
+        walkMin: 15,
+        secondsLeft: 15 * 60,
+        running: false,
+        updatedAt: Date.now(),
+        days: { [t]: emptyDay() }
+      };
+    }
+
+    let state = loadState();
+    let intervalId = null;
+    let pushTimer = null;
+    let syncConfig = loadSyncConfig();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        const merged = { ...defaultState(), ...parsed, days: { ...(parsed.days || {}) } };
+        const t = todayStr();
+        if (!merged.days[t]) merged.days[t] = emptyDay();
+        const unlockedIds = PETS.slice(0, Math.min(PETS.length, merged.unlockedPets)).map(p => p.id);
+        if (!unlockedIds.includes(merged.selectedPetId)) {
+          merged.selectedPetId = unlockedIds[unlockedIds.length - 1] || "poodle";
+        }
+        return merged;
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState(shouldSync = true) {
+      try {
+        const t = todayStr();
+        if (!state.days[t]) state.days[t] = emptyDay();
+        state.updatedAt = Date.now();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+      if (shouldSync) syncPushDebounced();
+    }
+
+    function loadSyncConfig() {
+      try {
+        const raw = localStorage.getItem(SYNC_CONFIG_KEY);
+        if (!raw) return { url: "", secret: "" };
+        return { url: "", secret: "", ...JSON.parse(raw) };
+      } catch {
+        return { url: "", secret: "" };
+      }
+    }
+
+    function saveSyncConfig(url, secret) {
+      syncConfig = { url, secret };
+      try {
+        localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(syncConfig));
+      } catch {}
+    }
+
+    async function syncPull(showMsg) {
+      if (!syncConfig.url) {
+        if (showMsg) setSyncStatus("還沒填 Apps Script 網址喔。");
+        return;
+      }
+      try {
+        if (showMsg) setSyncStatus("下載中...");
+        const res = await fetch(`${syncConfig.url}?secret=${encodeURIComponent(syncConfig.secret)}`);
+        const data = await res.json();
+        if (data && data.state) {
+          const remote = { ...defaultState(), ...data.state, days: { ...(data.state.days || {}) } };
+          if (!remote.updatedAt || remote.updatedAt >= (state.updatedAt || 0)) {
+            state = remote;
+            saveState(false);
+            render();
+          }
+          if (showMsg) setSyncStatus("已下載最新進度！");
+        } else if (showMsg) {
+          setSyncStatus(data && data.error ? `失敗：${data.error}` : "雲端目前沒有資料。");
+        }
+      } catch (err) {
+        if (showMsg) setSyncStatus("下載失敗，請檢查網址/網路。");
+      }
+    }
+
+    async function syncPush(showMsg) {
+      if (!syncConfig.url) {
+        if (showMsg) setSyncStatus("還沒填 Apps Script 網址喔。");
+        return;
+      }
+      try {
+        if (showMsg) setSyncStatus("上傳中...");
+        await fetch(syncConfig.url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ secret: syncConfig.secret, state })
+        });
+        if (showMsg) setSyncStatus("已上傳目前進度！");
+      } catch (err) {
+        if (showMsg) setSyncStatus("上傳失敗，請檢查網址/網路。");
+      }
+    }
+
+    function syncPushDebounced() {
+      if (!syncConfig.url) return;
+      clearTimeout(pushTimer);
+      pushTimer = setTimeout(() => syncPush(false), 1500);
+    }
+
+    function setSyncStatus(msg) {
+      const el = document.getElementById("syncStatusText");
+      if (el) el.textContent = msg;
+    }
+
+    function getToday() {
+      const t = todayStr();
+      if (!state.days[t]) state.days[t] = emptyDay();
+      return state.days[t];
+    }
+
+    function getSelectedPet() {
+      return PETS.find(p => p.id === state.selectedPetId) || PETS[0];
+    }
+
+    function getFrontierPet() {
+      return PETS[Math.min(state.unlockedPets, PETS.length) - 1];
+    }
+
+    function getCurrentTree() {
+      return TREES[Math.min(state.unlockedTrees, TREES.length) - 1];
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.remove("show"), 1800);
+    }
+
+    function hopPet() {
+      const el = document.getElementById("petVisual");
+      el.classList.remove("hop");
+      void el.offsetWidth;
+      el.classList.add("hop");
+    }
+
+    function setBubble(text) {
+      document.getElementById("speechBubble").textContent = text;
+    }
+
+    function stopClock() {
+      state.running = false;
+      if (intervalId) {
+        clearInterval(intervalId);
+        intervalId = null;
+      }
+    }
+
+    function fmtSec(sec) {
+      const s = Math.max(0, sec);
+      return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+    }
+
+    function openSheet(id) {
+      document.querySelectorAll(".sheet-backdrop").forEach(b => b.classList.remove("open"));
+      const target = document.getElementById(id);
+      if (target) target.classList.add("open");
+    }
+
+    function closeAllSheets() {
+      document.querySelectorAll(".sheet-backdrop").forEach(b => b.classList.remove("open"));
+    }
+
+    function openEnergyDialog() {
+      const pet = getSelectedPet();
+      getToday().lowEnergyCount += 1;
+      document.getElementById("energyModalTitle").textContent = `🐾 ${pet.name}（${pet.breed}）問你：`;
+      document.getElementById("energyQuestion").textContent = pet.ask;
+      hopPet();
+      saveState();
+      render();
+      openSheet("energySheet");
+    }
+
+    function selectActivity(mode) {
+      stopClock();
+      const pet = getSelectedPet();
+      if (mode === "cheer") {
+        closeAllSheets();
+        const lines = pet.cheer && pet.cheer.length ? pet.cheer : [""];
+        const line = lines[Math.floor(Math.random() * lines.length)];
+        setBubble(line);
+        hopPet();
+        return;
+      }
+      state.activityMode = mode;
+      const mins = mode === "walk" ? state.walkMin : state.studyMin;
+      state.secondsLeft = mins * 60;
+      closeAllSheets();
+      setBubble(
+        mode === "walk"
+          ? `${pet.name}陪你出門散步囉！按下「開始」一起走走～`
+          : `${pet.name}在草地上陪你讀書！按下「開始」一起專心～`
+      );
+      hopPet();
+      saveState();
+      render();
+    }
+
+    function toggleClock() {
+      if (state.activityMode === "idle") {
+        state.activityMode = "study";
+        state.secondsLeft = state.studyMin * 60;
+      }
+      if (state.running) {
+        stopClock();
+        setBubble(`${getSelectedPet().name}先在草地上等你，準備好再按「開始」喔！`);
+        render();
+        return;
+      }
+      state.running = true;
+      const pet = getSelectedPet();
+      setBubble(
+        state.activityMode === "walk"
+          ? `${pet.name}陪你散步中，一步一步輕鬆走～`
+          : `${pet.name}陪你專心讀書中，加油加油！`
+      );
+      if (intervalId) clearInterval(intervalId);
+      intervalId = setInterval(() => {
+        state.secondsLeft -= 1;
+        if (state.secondsLeft <= 0) {
+          finishActivity();
+        } else {
+          document.getElementById("timerClock").textContent = fmtSec(state.secondsLeft);
+        }
+      }, 1000);
+      render();
+    }
+
+    function finishActivity() {
+      stopClock();
+      const today = getToday();
+      const pet = getSelectedPet();
+      const isWalk = state.activityMode === "walk";
+      const mins = isWalk ? state.walkMin : state.studyMin;
+      const coinsEarned = Math.floor(mins / MIN_PER_COIN);
+      if (isWalk) {
+        today.walkCount += 1;
+      } else {
+        today.studyCount += 1;
+      }
+      state.coins += coinsEarned;
+      today.coinsEarned += coinsEarned;
+      state.secondsLeft = mins * 60;
+      setBubble(`太棒了！完成${isWalk ? "散步" : "讀書"}，獲得 ${coinsEarned} 枚金幣，可以去商店換零食或肥料囉！`);
+      showToast(`獲得 ${coinsEarned} 枚金幣 🪙`);
+      hopPet();
+      saveState();
+      render();
+    }
+
+    function buySnack() {
+      if (state.coins < SNACK_COST) {
+        showToast("金幣不夠喔，先去專注賺金幣吧！");
+        return;
+      }
+      state.coins -= SNACK_COST;
+      state.snackStock += 1;
+      saveState();
+      render();
+      showToast("購買成功，獲得 1 份零食");
+    }
+
+    function buyFertilizer() {
+      if (state.coins < FERT_COST) {
+        showToast("金幣不夠喔，先去專注賺金幣吧！");
+        return;
+      }
+      state.coins -= FERT_COST;
+      state.fertStock += 1;
+      saveState();
+      render();
+      showToast("購買成功，獲得 1 份肥料");
+    }
+
+    function feedPet() {
+      if (state.snackStock <= 0) {
+        showToast("目前沒有零食，先去商店買一份吧！");
+        return;
+      }
+      state.snackStock -= 1;
+      state.dogFeedCount += 1;
+      const frontier = getFrontierPet();
+      if (state.dogFeedCount >= FEED_TO_MAX) {
+        state.dogFeedCount = 0;
+        if (state.unlockedPets < PETS.length) {
+          state.unlockedPets += 1;
+          const nextPet = PETS[state.unlockedPets - 1];
+          state.selectedPetId = nextPet.id;
+          setBubble(`🎉 「${frontier.name}（${frontier.breed}）」長大啦！新夥伴「${nextPet.name}（${nextPet.breed}）」加入草地！`);
+          showToast(`解鎖 ${nextPet.name}（${nextPet.breed}）！`);
+        } else {
+          setBubble(`${frontier.name}已經是最棒的夥伴了，謝謝你一直餵食！`);
+          showToast("已經是最後一隻囉，繼續寵愛牠吧！");
+        }
+      } else {
+        setBubble(`${frontier.name}開心地吃掉零食，頭上的小芽晃了晃！`);
+        showToast(`餵食成功 (${state.dogFeedCount}/${FEED_TO_MAX})`);
+      }
+      hopPet();
+      saveState();
+      render();
+    }
+
+    function fertilizeTree() {
+      if (state.fertStock <= 0) {
+        showToast("目前沒有肥料，先去商店買一份吧！");
+        return;
+      }
+      state.fertStock -= 1;
+      state.treeFeedCount += 1;
+      const frontierTree = getCurrentTree();
+      if (state.treeFeedCount >= FEED_TO_MAX) {
+        state.treeFeedCount = 0;
+        if (state.unlockedTrees < TREES.length) {
+          state.unlockedTrees += 1;
+          const nextTree = TREES[state.unlockedTrees - 1];
+          showToast(`${frontierTree.name}長成大樹了！解鎖新樹種「${nextTree.name}」！`);
+        } else {
+          showToast("已經是最後一種樹囉，公園會越來越漂亮！");
+        }
+      } else {
+        showToast(`施肥成功 (${state.treeFeedCount}/${FEED_TO_MAX})`);
+      }
+      saveState();
+      render();
+    }
+
+    function renderPresetChips() {
+      const box = document.getElementById("presetChips");
+      const isWalk = state.activityMode === "walk";
+      const cur = isWalk ? state.walkMin : state.studyMin;
+      box.innerHTML = "";
+      MIN_PRESETS.forEach(m => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "min-pill" + (cur === m ? " active" : "");
+        btn.dataset.setMin = String(m);
+        btn.textContent = `${m}m`;
+        box.appendChild(btn);
+      });
+      const customBtn = document.createElement("button");
+      customBtn.type = "button";
+      const isCustom = !MIN_PRESETS.includes(cur);
+      customBtn.className = "min-pill" + (isCustom ? " active" : "");
+      customBtn.id = "customMinToggleBtn";
+      customBtn.textContent = isCustom ? `自訂 ${cur}m` : "自訂";
+      box.appendChild(customBtn);
+    }
+
+    function renderRoster() {
+      const grid = document.getElementById("rosterGrid");
+      const unlocked = Math.min(PETS.length, state.unlockedPets);
+      grid.innerHTML = "";
+      PETS.forEach((p, idx) => {
+        const isOpen = idx < unlocked;
+        const isCur = p.id === state.selectedPetId;
+        const isFrontier = idx === unlocked - 1;
+        const tile = document.createElement("div");
+        tile.className = "roster-tile" + (isCur ? " active" : "") + (!isOpen ? " locked" : "");
+        if (isOpen) tile.dataset.pickPet = p.id;
+        tile.innerHTML = `
+          ${isFrontier ? `<div class="growing-badge">成長中</div>` : ""}
+          <div style="font-size:24px;">${isOpen ? "🐶" : "🌱"}</div>
+          <div class="roster-name">${isOpen ? p.name : `?`}</div>
+          <div class="roster-breed">${isOpen ? p.breed : "未解鎖"}</div>
+        `;
+        grid.appendChild(tile);
+      });
+    }
+
+    function renderTreeGrid() {
+      const grid = document.getElementById("treeGrid");
+      const unlocked = Math.min(TREES.length, state.unlockedTrees);
+      grid.innerHTML = "";
+      TREES.forEach((t, idx) => {
+        const isOpen = idx < unlocked;
+        const isFrontier = idx === unlocked - 1;
+        const tile = document.createElement("div");
+        tile.className = "roster-tile" + (!isOpen ? " locked" : "");
+        tile.innerHTML = `
+          ${isFrontier ? `<div class="growing-badge">生長中</div>` : ""}
+          <div style="font-size:24px;">${isOpen ? "🌳" : "🌱"}</div>
+          <div class="roster-name">${isOpen ? t.name : "?"}</div>
+          <div class="roster-breed">${isOpen ? "已收藏" : "未解鎖"}</div>
+        `;
+        grid.appendChild(tile);
+      });
+    }
+
+    function renderAchievements() {
+      const petBox = document.getElementById("achPetScroll");
+      const treeBox = document.getElementById("achTreeScroll");
+      petBox.innerHTML = "";
+      treeBox.innerHTML = "";
+      const unlockedPets = Math.min(PETS.length, state.unlockedPets);
+      for (let i = 0; i < unlockedPets; i++) {
+        const pet = PETS[i];
+        const isFrontier = i === unlockedPets - 1;
+        const tier = isFrontier ? tierFromFeedCount(state.dogFeedCount) : 3;
+        const tile = document.createElement("div");
+        tile.className = "ach-tile" + (isFrontier ? " current" : "");
+        tile.innerHTML = `${renderDogSvg(pet, tier, false)}<div class="ach-name">${pet.name}</div>`;
+        petBox.appendChild(tile);
+      }
+      const unlockedTrees = Math.min(TREES.length, state.unlockedTrees);
+      for (let i = 0; i < unlockedTrees; i++) {
+        const tree = TREES[i];
+        const isFrontier = i === unlockedTrees - 1;
+        const tier = isFrontier ? tierFromFeedCount(state.treeFeedCount) : 3;
+        const tile = document.createElement("div");
+        tile.className = "ach-tile" + (isFrontier ? " current" : "");
+        tile.innerHTML = `${renderTreeSvg(tree, tier)}<div class="ach-name">${tree.name}</div>`;
+        treeBox.appendChild(tile);
+      }
+    }
+
+    function renderLogs() {
+      const tbody = document.getElementById("logTbody");
+      tbody.innerHTML = "";
+      Object.keys(state.days).sort().reverse().slice(0, 10).forEach(d => {
+        const r = state.days[d];
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${d.slice(5)}</td><td>${r.studyCount}</td><td>${r.walkCount}</td><td>${r.lowEnergyCount}</td><td>${r.coinsEarned || 0}</td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function exportCsv() {
+      const rows = ["date,studyCount,walkCount,lowEnergyCount,coinsEarned,coinsTotal"];
+      Object.keys(state.days).sort().forEach(d => {
+        const r = state.days[d];
+        rows.push(`${d},${r.studyCount},${r.walkCount},${r.lowEnergyCount},${r.coinsEarned || 0},${state.coins}`);
+      });
+      const blob = new Blob(["﻿" + rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `paws-meadow-${todayStr()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("已匯出 CSV");
+    }
+
+    function render() {
+      const pet = getSelectedPet();
+      const frontier = getFrontierPet();
+      const isWalk = state.activityMode === "walk";
+      const showStrip = state.activityMode !== "idle";
+
+      document.getElementById("hudCoins").textContent = state.coins;
+      document.getElementById("hudPetCount").textContent = `${Math.min(PETS.length, state.unlockedPets)}/${PETS.length}`;
+      document.getElementById("hudTreeCount").textContent = `${Math.min(TREES.length, state.unlockedTrees)}/${TREES.length}`;
+
+      const card = document.getElementById("meadowCard");
+      card.className = "meadow-card" + (isWalk ? " walking" : "");
+
+      document.getElementById("petTag").textContent = `🌱 ${pet.name}・${pet.breed}`;
+      document.getElementById("modeBadge").textContent =
+        state.activityMode === "idle" ? "草地休息中" : (isWalk ? "🌿 散步中" : "📚 陪讀中");
+
+      const petTier = pet.id === frontier.id ? tierFromFeedCount(state.dogFeedCount) : 3;
+      const visualInner = document.getElementById("petVisualInner");
+      visualInner.innerHTML = renderDogSvg(pet, petTier, isWalk);
+      visualInner.style.transform = petTier >= 3 ? "scale(1.18)" : petTier >= 2 ? "scale(1.08)" : "scale(1)";
+
+      // 主頁角落顯示目前正在長大的那棵樹
+      const homeTree = getCurrentTree();
+      const homeTreeTier = tierFromFeedCount(state.treeFeedCount);
+      document.getElementById("homeTreeVisual").innerHTML = renderTreeSvg(homeTree, homeTreeTier);
+      document.getElementById("homeTreeName").textContent = homeTree.name;
+
+      const strip = document.getElementById("timerStrip");
+      strip.className = "timer-strip" + (showStrip ? " show" : "");
+      document.getElementById("timerModeLabel").textContent = isWalk ? "散步運動" : "陪讀番茄";
+      document.getElementById("timerClock").textContent = fmtSec(state.secondsLeft);
+      document.getElementById("toggleTimerBtn").textContent = state.running ? "暫停" : "開始";
+
+      // 毛孩選單
+      document.getElementById("menuCoins").textContent = state.coins;
+      document.getElementById("menuSnackStock").textContent = state.snackStock;
+      document.getElementById("menuGrowingPet").textContent = `${frontier.name}（${frontier.breed}）`;
+      document.getElementById("menuGrowthFill").style.width = `${(state.dogFeedCount / FEED_TO_MAX) * 100}%`;
+      document.getElementById("menuGrowthText").textContent = `餵食 ${state.dogFeedCount} / ${FEED_TO_MAX} 次`;
+
+      // 公園
+      const curTree = getCurrentTree();
+      const treeTier = tierFromFeedCount(state.treeFeedCount);
+      document.getElementById("parkCoins").textContent = state.coins;
+      document.getElementById("parkFertStock").textContent = state.fertStock;
+      document.getElementById("parkTreeVisual").innerHTML = renderTreeSvg(curTree, treeTier);
+      document.getElementById("parkTreeName").textContent = curTree.name;
+      document.getElementById("parkTreeStage").textContent = treeTier >= 3 ? "大樹" : treeTier >= 2 ? "小樹" : "樹苗";
+      document.getElementById("parkGrowthFill").style.width = `${(state.treeFeedCount / FEED_TO_MAX) * 100}%`;
+      document.getElementById("parkGrowthText").textContent = `施肥 ${state.treeFeedCount} / ${FEED_TO_MAX} 次`;
+
+      renderPresetChips();
+      renderRoster();
+      renderTreeGrid();
+      renderAchievements();
+      renderLogs();
+    }
+
+    // 用 document.body 而非 #appRoot 綁定，因為彈窗(sheet-backdrop)在 DOM 上是
+    // #appRoot 的手足節點、不是子節點——綁在 #appRoot 上會導致商店/餵食/切換毛孩/
+    // 同步設定等彈窗內按鈕完全點不到（這個問題原始檔案裡也有，這次一併修掉）。
+    document.body.addEventListener("click", (e) => {
+      const t = e.target.closest("button, [data-set-min], [data-pick-pet], #petVisual");
+      if (!t) return;
+
+      if (t.id === "openEnergyBtn") {
+        openEnergyDialog();
+      } else if (t.id === "openPetMenuBtn") {
+        openSheet("petSheet");
+      } else if (t.id === "openParkBtn") {
+        openSheet("parkSheet");
+      } else if (t.id === "openLogBtn") {
+        openSheet("logSheet");
+      } else if (t.id === "openSyncBtn") {
+        document.getElementById("syncUrlInput").value = syncConfig.url || "";
+        document.getElementById("syncSecretInput").value = syncConfig.secret || "";
+        setSyncStatus(syncConfig.url ? "已設定同步網址。" : "尚未設定同步。");
+        openSheet("syncSheet");
+      } else if (t.id === "petVisual") {
+        const pet = getSelectedPet();
+        setBubble(`${pet.name}開心地搖搖尾巴：需要幫忙就點左下角「沒能量了～」！`);
+        hopPet();
+      } else if (t.id === "toggleTimerBtn") {
+        toggleClock();
+      } else if (t.id === "finishSessionBtn") {
+        finishActivity();
+      } else if (t.id === "customMinToggleBtn") {
+        const row = document.getElementById("customMinRow");
+        row.classList.toggle("show");
+        const isWalk = state.activityMode === "walk";
+        document.getElementById("customMinInput").value = isWalk ? state.walkMin : state.studyMin;
+      } else if (t.id === "applyCustomMinBtn") {
+        const val = Number(document.getElementById("customMinInput").value);
+        if (val && val > 0) {
+          stopClock();
+          const m = Math.min(240, Math.round(val));
+          if (state.activityMode === "walk") state.walkMin = m;
+          else state.studyMin = m;
+          state.secondsLeft = m * 60;
+          document.getElementById("customMinRow").classList.remove("show");
+          saveState();
+          render();
+        }
+      } else if (t.dataset.setMin) {
+        stopClock();
+        const m = Number(t.dataset.setMin);
+        if (state.activityMode === "walk") state.walkMin = m;
+        else state.studyMin = m;
+        state.secondsLeft = m * 60;
+        document.getElementById("customMinRow").classList.remove("show");
+        saveState();
+        render();
+      } else if (t.dataset.pickPet) {
+        const picked = PETS.find(p => p.id === t.dataset.pickPet);
+        if (picked) {
+          state.selectedPetId = picked.id;
+          setBubble(`換成「${picked.name}（${picked.breed}）」在草地上陪你囉！`);
+          hopPet();
+          saveState();
+          render();
+        }
+      } else if (t.id === "buySnackBtn") {
+        buySnack();
+      } else if (t.id === "buyFertBtn") {
+        buyFertilizer();
+      } else if (t.id === "doFeedBtn") {
+        feedPet();
+      } else if (t.id === "doFertilizeBtn") {
+        fertilizeTree();
+      } else if (t.id === "saveSyncBtn") {
+        const url = document.getElementById("syncUrlInput").value.trim();
+        const secret = document.getElementById("syncSecretInput").value.trim();
+        saveSyncConfig(url, secret);
+        setSyncStatus("設定已儲存。");
+      } else if (t.id === "pullSyncBtn") {
+        syncPull(true);
+      } else if (t.id === "pushSyncBtn") {
+        syncPush(true);
+      }
+    });
+
+    document.getElementById("chooseStudyBtn").addEventListener("click", () => selectActivity("study"));
+    document.getElementById("chooseWalkBtn").addEventListener("click", () => selectActivity("walk"));
+    document.getElementById("chooseCheerBtn").addEventListener("click", () => selectActivity("cheer"));
+    document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
+
+    document.getElementById("resetAllBtn").addEventListener("click", () => {
+      stopClock();
+      state = defaultState();
+      saveState();
+      closeAllSheets();
+      setBubble("已重置為全新開始！第一隻貴賓「妹妹」在草地上陪你～");
+      render();
+      showToast("已重置");
+    });
+
+    document.querySelectorAll("[data-close]").forEach(btn => {
+      btn.addEventListener("click", closeAllSheets);
+    });
+
+    document.querySelectorAll(".sheet-backdrop").forEach(backdrop => {
+      backdrop.addEventListener("click", (e) => {
+        if (e.target === backdrop) closeAllSheets();
+      });
+    });
+
+    render();
+    if (syncConfig.url) syncPull(false);
+  </script>
+</body>
+</html>
