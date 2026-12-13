@@ -65,6 +65,22 @@
       position: relative;
     }
 
+    /* 最上方的網頁標題 */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 0 2px;
+    }
+
+    .app-header .app-title {
+      font-size: 21px;
+      font-weight: 900;
+      color: var(--ink);
+      letter-spacing: 0.5px;
+    }
+
     /* 頂部精簡狀態列 */
     .top-hud {
       display: flex;
@@ -261,7 +277,8 @@
       display: none;
       flex-direction: column;
       gap: 8px;
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.32);
+      backdrop-filter: blur(2px);
       border: 2px solid var(--ink);
       border-radius: 18px;
       padding: 10px 12px;
@@ -341,6 +358,12 @@
       color: #fff;
     }
 
+    .ctrl-pill.ghost {
+      background: rgba(255, 255, 255, 0.5);
+      color: #7a6a55;
+      border-color: #b9ac94;
+    }
+
     /* 成果展示區 */
     .achieve-card {
       border-radius: 22px;
@@ -398,25 +421,29 @@
 
     .dock-row {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
     }
 
     .dock-btn {
       border: 2.5px solid var(--ink);
       border-radius: 22px;
-      padding: 14px 12px;
-      font-size: 15px;
+      padding: 12px 6px;
+      font-size: 12.5px;
       font-weight: 900;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 4px;
       transition: transform 0.1s ease;
+      text-align: center;
     }
 
     .dock-btn.full {
       width: 100%;
+      font-size: 15px;
+      padding: 14px 12px;
+      gap: 6px;
     }
 
     .dock-btn:active {
@@ -439,6 +466,12 @@
       background: #e8f6ff;
       color: #1a5e82;
       box-shadow: 0 5px 0 #7ec0e0;
+    }
+
+    .dock-draw {
+      background: #fff6d9;
+      color: #8a5a00;
+      box-shadow: 0 5px 0 #e0b84c;
     }
 
     /* 彈出選單遮罩與卡片 */
@@ -568,6 +601,63 @@
       border-color: #5a9e3f;
       color: #1f4a14;
       box-shadow: 0 3px 0 #7cbf5e;
+    }
+
+    .shop-btn:disabled {
+      opacity: 0.5;
+    }
+
+    .coupon-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .coupon-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 9px 12px;
+    }
+
+    .coupon-row.used {
+      opacity: 0.5;
+    }
+
+    .coupon-info strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .coupon-info span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-top: 1px;
+    }
+
+    .coupon-toggle-btn {
+      border: 2px solid var(--ink);
+      background: #fff;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .coupon-empty {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+      text-align: center;
+      padding: 10px 0;
     }
 
     .stock-text {
@@ -758,6 +848,12 @@
 </head>
 <body>
   <div class="app" id="appRoot">
+    <!-- 網頁標題 -->
+    <div class="app-header">
+      <span style="font-size:22px;">🐾</span>
+      <span class="app-title">讀狗小天地</span>
+    </div>
+
     <!-- 頂部狀態列 -->
     <div class="top-hud">
       <div class="hud-chip">🪙 <span id="hudCoins">0</span></div>
@@ -886,6 +982,7 @@
           <div class="timer-mini-group">
             <button class="ctrl-pill go" id="toggleTimerBtn" type="button">開始</button>
             <button class="ctrl-pill" id="finishSessionBtn" type="button">完成</button>
+            <button class="ctrl-pill ghost" id="cancelSessionBtn" type="button">取消</button>
           </div>
         </div>
         <div class="timer-mini-group" id="presetChips"></div>
@@ -910,11 +1007,12 @@
       <div class="dock-row">
         <button class="dock-btn dock-pet" id="openPetMenuBtn" type="button">🐾 毛孩選單</button>
         <button class="dock-btn dock-park" id="openParkBtn" type="button">🌳 公園</button>
+        <button class="dock-btn dock-draw" id="openDrawBtn" type="button">🎁 抽獎</button>
       </div>
     </div>
   </div>
 
-  <!-- 彈窗 1：沒能量了～（問一起讀書或散步，或聽打氣） -->
+  <!-- 彈窗 1：沒能量了～ -->
   <div class="sheet-backdrop" id="energySheet">
     <div class="sheet-card">
       <div class="sheet-head">
@@ -927,7 +1025,7 @@
       <div class="choice-list">
         <button class="choice-btn" id="chooseStudyBtn" type="button">
           <div>
-            <strong>📚 一起讀書（番茄鐘）</strong>
+            <strong>📚 一起讀書學學吧</strong>
             <span>依專注時長賺金幣，可以去商店換零食／肥料</span>
           </div>
           <div class="choice-emoji">📖</div>
@@ -941,8 +1039,8 @@
         </button>
         <button class="choice-btn" id="chooseCheerBtn" type="button">
           <div>
-            <strong>💛 先不計時，只想聽打氣</strong>
-            <span>免費、不計時，讓小狗陪你喘口氣</span>
+            <strong>💛 給我一點打氣</strong>
+            <span>讓小狗狗陪你喘口氣</span>
           </div>
           <div class="choice-emoji">✨</div>
         </button>
@@ -1079,6 +1177,27 @@
     </div>
   </div>
 
+  <!-- 彈窗：幸運抽獎 -->
+  <div class="sheet-backdrop" id="drawSheet">
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <h2 class="sheet-title">🎁 幸運抽獎</h2>
+        <button class="close-btn" data-close="drawSheet" type="button">關閉</button>
+      </div>
+      <div class="shop-box">
+        <div class="shop-row" style="margin-top:0;">
+          <div>
+            <strong style="display:block;font-size:13px;font-weight:900;">抽一次要 15 枚金幣</strong>
+            <span style="display:block;font-size:11px;color:var(--muted);font-weight:700;">目前金幣：<span id="drawCoinsText">0</span></span>
+          </div>
+          <button class="shop-btn" id="drawBtn" type="button">🎲 抽一次</button>
+        </div>
+      </div>
+      <div style="font-size:13px;font-weight:900;margin-bottom:8px;">🎫 我的抽獎券</div>
+      <div class="coupon-list" id="couponList"></div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -1099,6 +1218,23 @@
     const SNACK_COST = 10;
     const FERT_COST = 10;
     const FEED_TO_MAX = 10;
+    const DRAW_COST = 15;
+
+    // 抽獎獎項（可以自己增減調整）
+    const PRIZES = [
+      "買一杯飲料",
+      "逛文具店",
+      "提早15分鐘離開",
+      "去騎腳踏車",
+      "買貼圖",
+      "看劇30分鐘",
+      "去散步",
+      "睡一個不設鬧鐘的午覺",
+      "吃一次甜點犒賞自己",
+      "玩手遊30分鐘",
+      "泡澡／敷臉放鬆一下",
+      "找好朋友聊天15分鐘"
+    ];
 
     // 30 隻狗，3 種模板各 10 隻（垂耳／立耳／蓬鬆），品種完全不重複
     const PETS = [
@@ -1867,7 +2003,8 @@
         secondsLeft: 15 * 60,
         running: false,
         updatedAt: Date.now(),
-        days: { [t]: emptyDay() }
+        days: { [t]: emptyDay() },
+        coupons: [] // { id, prize, wonAt, used }
       };
     }
 
@@ -2077,12 +2214,26 @@
     }
 
     function finishActivity() {
-      stopClock();
       const today = getToday();
       const pet = getSelectedPet();
       const isWalk = state.activityMode === "walk";
       const mins = isWalk ? state.walkMin : state.studyMin;
-      const coinsEarned = Math.floor(mins / MIN_PER_COIN);
+      // 依「實際經過的時間」算金幣，不是只要按下去就給整段的錢
+      const totalSeconds = mins * 60;
+      const elapsedSeconds = Math.max(0, totalSeconds - Math.max(0, state.secondsLeft));
+      const elapsedMinutes = Math.floor(elapsedSeconds / 60);
+      const coinsEarned = Math.floor(elapsedMinutes / MIN_PER_COIN);
+
+      if (coinsEarned <= 0) {
+        // 時間還不夠一枚金幣，不結算、不中斷，讓使用者可以繼續這一段
+        stopClock();
+        setBubble(`還沒滿 ${MIN_PER_COIN} 分鐘喔，再撐一下下，或按「取消」先休息一下～`);
+        showToast(`還沒滿 ${MIN_PER_COIN} 分鐘，先沒有金幣喔`);
+        render();
+        return;
+      }
+
+      stopClock();
       if (isWalk) {
         today.walkCount += 1;
       } else {
@@ -2090,10 +2241,19 @@
       }
       state.coins += coinsEarned;
       today.coinsEarned += coinsEarned;
-      state.secondsLeft = mins * 60;
-      setBubble(`太棒了！完成${isWalk ? "散步" : "讀書"}，獲得 ${coinsEarned} 枚金幣，可以去商店換零食或肥料囉！`);
+      state.secondsLeft = mins * 60; // 準備好下一輪，可以馬上再專注一次
+      setBubble(`太棒了！這次專注了 ${elapsedMinutes} 分鐘，獲得 ${coinsEarned} 枚金幣，可以去商店換零食或肥料囉！`);
       showToast(`獲得 ${coinsEarned} 枚金幣 🪙`);
       hopPet();
+      saveState();
+      render();
+    }
+
+    function cancelActivity() {
+      stopClock();
+      state.activityMode = "idle";
+      state.secondsLeft = 0;
+      setBubble(`${getSelectedPet().name}先在草地上等你，準備好再回來找我！`);
       saveState();
       render();
     }
@@ -2120,6 +2280,60 @@
       saveState();
       render();
       showToast("購買成功，獲得 1 份肥料");
+    }
+
+    function drawPrize() {
+      if (state.coins < DRAW_COST) {
+        showToast(`金幣不夠喔，抽獎需要 ${DRAW_COST} 枚金幣！`);
+        return;
+      }
+      state.coins -= DRAW_COST;
+      const prize = PRIZES[Math.floor(Math.random() * PRIZES.length)];
+      state.coupons.push({
+        id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+        prize,
+        wonAt: Date.now(),
+        used: false
+      });
+      saveState();
+      render();
+      renderCoupons();
+      setBubble(`🎉 抽到「${prize}」了！記得到抽獎的「我的抽獎券」去使用它～`);
+      showToast(`恭喜抽到：${prize} 🎁`);
+    }
+
+    function toggleCoupon(id) {
+      const coupon = state.coupons.find(c => c.id === id);
+      if (!coupon) return;
+      coupon.used = !coupon.used;
+      saveState();
+      renderCoupons();
+    }
+
+    function renderCoupons() {
+      document.getElementById("drawCoinsText").textContent = state.coins;
+      const list = document.getElementById("couponList");
+      if (!list) return;
+      if (!state.coupons.length) {
+        list.innerHTML = `<div class="coupon-empty">還沒有抽獎券，先去專注賺金幣來抽一次吧！</div>`;
+        return;
+      }
+      const sorted = [...state.coupons].sort((a, b) => b.wonAt - a.wonAt);
+      list.innerHTML = sorted
+        .map(c => {
+          const d = new Date(c.wonAt);
+          const dateText = `${d.getMonth() + 1}/${d.getDate()}`;
+          return `<div class="coupon-row${c.used ? " used" : ""}">
+            <div class="coupon-info">
+              <strong>🎫 ${c.prize}</strong>
+              <span>${dateText} 抽到${c.used ? "・已使用" : "・未使用"}</span>
+            </div>
+            <button class="coupon-toggle-btn" type="button" data-toggle-coupon="${c.id}">
+              ${c.used ? "↺ 恢復" : "✓ 標記已用"}
+            </button>
+          </div>`;
+        })
+        .join("");
     }
 
     function feedPet() {
@@ -2360,6 +2574,13 @@
         openSheet("parkSheet");
       } else if (t.id === "openLogBtn") {
         openSheet("logSheet");
+      } else if (t.id === "openDrawBtn") {
+        renderCoupons();
+        openSheet("drawSheet");
+      } else if (t.id === "drawBtn") {
+        drawPrize();
+      } else if (t.dataset.toggleCoupon) {
+        toggleCoupon(t.dataset.toggleCoupon);
       } else if (t.id === "petVisual") {
         const pet = getSelectedPet();
         setBubble(`${pet.name}開心地搖搖尾巴：需要幫忙就點左下角「沒能量了～」！`);
@@ -2368,6 +2589,8 @@
         toggleClock();
       } else if (t.id === "finishSessionBtn") {
         finishActivity();
+      } else if (t.id === "cancelSessionBtn") {
+        cancelActivity();
       } else if (t.id === "customMinToggleBtn") {
         const row = document.getElementById("customMinRow");
         row.classList.toggle("show");
