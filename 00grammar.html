@@ -227,6 +227,16 @@ h2::before{content:"";width:5px;height:19px;border-radius:999px;background:var(-
 .history-row:last-child{border-bottom:none}
 .history-meta{color:var(--text-sub);font-size:12px;margin-top:2px}
 .history-empty{font-size:13px;color:var(--text-sub);padding:10px 0;text-align:center}
+
+.note-box{width:100%;margin-top:8px;min-height:56px;padding:10px;border:1px solid var(--card-border);border-radius:10px;background:var(--bg);color:var(--text-main);font:inherit;font-size:13px;resize:vertical}
+.note-saved{font-size:11px;color:var(--text-sub);min-height:14px;margin-top:2px}
+.bank-search{width:100%;padding:10px 12px;border:1px solid var(--card-border);border-radius:10px;background:var(--bg);color:var(--text-main);font:inherit;font-size:14px;margin-bottom:12px;box-sizing:border-box}
+.bank-item{border-bottom:1px solid var(--line);padding:14px 0}
+.bank-item:last-child{border-bottom:none}
+.bank-meta{font-size:11px;color:var(--text-sub);margin-bottom:4px}
+.bank-text{font-size:14px;line-height:1.6;margin-bottom:8px;white-space:pre-wrap}
+.bank-count{font-size:12px;color:var(--text-sub);margin-bottom:10px}
+.bank-empty{font-size:13px;color:var(--text-sub);padding:10px 0;text-align:center}
 </style>
 </head>
 <body>
@@ -234,7 +244,7 @@ h2::before{content:"";width:5px;height:19px;border-radius:999px;background:var(-
   <h1>後醫英文文法</h1>
   <div class="subtitle"></div>
 
-  <div class="btn-row" style="margin-top:-6px"><button class="secondary" id="tagOverviewBtn">🏷️ 標籤總覽</button><button class="secondary" id="historyBtn">📜 作答紀錄</button></div>
+  <div class="btn-row" style="margin-top:-6px"><button class="secondary" id="bankOverviewBtn">📚 題庫總覽</button><button class="secondary" id="tagOverviewBtn">🏷️ 標籤總覽</button><button class="secondary" id="historyBtn">📜 作答紀錄</button></div>
 
   <!-- START SCREEN -->
   <div id="startScreen" class="card">
@@ -291,6 +301,8 @@ h2::before{content:"";width:5px;height:19px;border-radius:999px;background:var(-
     <div class="q-source" id="qSource"></div>
     <div class="q-mode-tag" id="qModeTag"></div>
     <div class="flag-row" id="flagRow"></div>
+    <textarea class="note-box" id="noteBox" placeholder="備註：為什麼錯、要注意什麼"></textarea>
+    <div class="note-saved" id="noteSaved"></div>
     <div class="question-text" id="questionText"></div>
     <div class="options" id="optionsBox"></div>
     <div class="feedback-box" id="feedbackBox">
@@ -323,11 +335,24 @@ h2::before{content:"";width:5px;height:19px;border-radius:999px;background:var(-
     <div class="tag-tabs">
       <button class="secondary active" data-tag="important">⭐ 重要</button>
       <button class="secondary" data-tag="marked">🔖 標記</button>
+      <button class="secondary" data-tag="wrongMark">🙀 錯題</button>
       <button class="secondary" data-tag="excluded">🚫 不用再出</button>
     </div>
     <div id="tagOverviewList"></div>
     <div class="btn-row">
       <button class="primary" id="tagOverviewBackBtn">回章節選擇</button>
+    </div>
+  </div>
+
+  <!-- BANK OVERVIEW SCREEN -->
+  <div id="bankScreen" class="card hidden">
+    <h2 style="font-size:18px;margin:0 0 14px;text-align:center">📚 題庫總覽</h2>
+    <input type="text" class="bank-search" id="bankSearch" placeholder="搜尋題目、選項、解析、備註">
+    <div class="bank-count" id="bankCount"></div>
+    <div id="bankList"></div>
+    <div class="btn-row">
+      <button class="secondary hidden" id="bankMoreBtn">載入更多</button>
+      <button class="primary" id="bankBackBtn">回章節選擇</button>
     </div>
   </div>
 
@@ -640,7 +665,7 @@ function renderFlagRow(qid){
   const row = document.getElementById('flagRow');
   const flag = cloudFlags[qid] || {};
   row.innerHTML = '';
-  const defs = [['important','⭐ 重要',''],['marked','🔖 標記',''],['excluded','🚫 不用再出','excluded']];
+  const defs = [['important','⭐ 重要',''],['marked','🔖 標記',''],['wrongMark','🙀 錯題',''],['excluded','🚫 不用再出','excluded']];
   defs.forEach(([key,label,extraClass])=>{
     const b = document.createElement('button');
     b.className = 'flag-btn' + (extraClass?' '+extraClass:'') + (flag[key]?' active':'');
@@ -650,13 +675,40 @@ function renderFlagRow(qid){
   });
 }
 function toggleFlag(qid, key){
-  const cur = Object.assign({important:false, excluded:false, marked:false}, cloudFlags[qid]);
+  const cur = Object.assign({important:false, excluded:false, marked:false, wrongMark:false, note:''}, cloudFlags[qid]);
   cur[key] = !cur[key];
   cloudFlags[qid] = cur;
   if(QUESTION_INDEX[qid]) QUESTION_INDEX[qid] = Object.assign({}, QUESTION_INDEX[qid]);
   renderFlagRow(qid);
-  apiPost('setFlags', {qid, important:cur.important, excluded:cur.excluded, marked:cur.marked});
+  apiPost('setFlags', {qid, important:cur.important, excluded:cur.excluded, marked:cur.marked, wrongMark:cur.wrongMark, note:cur.note});
 }
+function setFlagValue(qid, key, value){
+  const cur = Object.assign({important:false, excluded:false, marked:false, wrongMark:false, note:''}, cloudFlags[qid]);
+  if(cur[key] === value) return;
+  cur[key] = value;
+  cloudFlags[qid] = cur;
+  renderFlagRow(qid);
+  apiPost('setFlags', {qid, important:cur.important, excluded:cur.excluded, marked:cur.marked, wrongMark:cur.wrongMark, note:cur.note});
+}
+function saveNote(qid, text){
+  if(!qid) return;
+  const cur = Object.assign({important:false, excluded:false, marked:false, wrongMark:false, note:''}, cloudFlags[qid]);
+  cur.note = text;
+  cloudFlags[qid] = cur;
+  apiPost('setFlags', {qid, important:cur.important, excluded:cur.excluded, marked:cur.marked, wrongMark:cur.wrongMark, note:cur.note}).then(res=>{
+    const msg = (res && res.ok) ? '✓ 備註已儲存' : '⚠️ 備註沒有存到雲端';
+    const qb = document.getElementById('noteBox');
+    if(qb && qb.dataset.qid===qid) document.getElementById('noteSaved').textContent = msg;
+    const bs = document.querySelector('[data-bank-note-saved="'+qid+'"]');
+    if(bs) bs.textContent = msg;
+  });
+}
+let noteTimer = null;
+document.getElementById('noteBox').addEventListener('input', function(){
+  clearTimeout(noteTimer);
+  const el = this;
+  noteTimer = setTimeout(()=> saveNote(el.dataset.qid, el.value), 600);
+});
 
 function showQuestion(){
   answered = false;
@@ -666,6 +718,10 @@ function showQuestion(){
   document.getElementById('qSource').innerHTML = (q.chapterName ? '<div class="q-chapter-tag">第'+toChineseNum(q.chapterId)+'章・'+q.chapterName+'</div>' : '') + (q.source ? '出處：'+q.source : '');
   document.getElementById('qModeTag').textContent = q.mode==='error' ? '找出文法錯誤的部分' : '選出最適合填入空格的答案';
   renderFlagRow(q.qid);
+  const noteBox = document.getElementById('noteBox');
+  noteBox.value = (cloudFlags[q.qid]||{}).note || '';
+  noteBox.dataset.qid = q.qid;
+  document.getElementById('noteSaved').textContent = '';
   document.getElementById('questionText').textContent = q.text;
   const box = document.getElementById('optionsBox');
   box.innerHTML = '';
@@ -685,7 +741,7 @@ function submitAnswer(label, q){
   answered = true;
   const correct = label === q.answer;
   if(correct) correctCount++;
-  else wrongList.push({q, picked:label});
+  else { wrongList.push({q, picked:label}); setFlagValue(q.qid, 'wrongMark', true); }
 
   document.querySelectorAll('#optionsBox .option-btn').forEach((btn,i)=>{
     btn.disabled = true;
@@ -833,6 +889,80 @@ async function renderHistory(){
   });
   list.innerHTML = h;
 }
+
+/* ===== 題庫總覽 ===== */
+let bankShown = 30;
+document.getElementById('bankOverviewBtn').onclick = ()=>{
+  document.getElementById('startScreen').classList.add('hidden');
+  document.getElementById('bankScreen').classList.remove('hidden');
+  document.getElementById('bankSearch').value = '';
+  bankShown = 30;
+  renderBankList(true);
+};
+document.getElementById('bankBackBtn').onclick = ()=>{
+  document.getElementById('bankScreen').classList.add('hidden');
+  document.getElementById('startScreen').classList.remove('hidden');
+  onSelectionChanged();
+};
+document.getElementById('bankMoreBtn').onclick = ()=>{ bankShown += 30; renderBankList(false); };
+let bankSearchTimer = null;
+document.getElementById('bankSearch').addEventListener('input', ()=>{
+  clearTimeout(bankSearchTimer);
+  bankSearchTimer = setTimeout(()=>{ bankShown = 30; renderBankList(true); }, 200);
+});
+function allQuestionsFlat(){
+  const list = [];
+  CHAPTERS.forEach(ch=> ch.questions.forEach(q=> list.push(Object.assign({}, q, {chapterName:ch.name, chapterId:ch.id}))));
+  return list;
+}
+function bankFiltered(){
+  const kw = (document.getElementById('bankSearch').value||'').trim().toLowerCase();
+  const all = allQuestionsFlat();
+  if(!kw) return all;
+  return all.filter(q=>{
+    const flag = cloudFlags[q.qid] || {};
+    const hay = [q.text, (q.options||[]).map(o=>o.text).join(' '), q.explanation||'', flag.note||''].join(' ').toLowerCase();
+    return hay.includes(kw);
+  });
+}
+function bankItemHtml(q){
+  const flag = cloudFlags[q.qid] || {};
+  const defs = [['important','⭐ 重要',''],['marked','🔖 標記',''],['wrongMark','🙀 錯題',''],['excluded','🚫 不用再出','excluded']];
+  const flagBtns = defs.map(([key,label,extraClass])=>
+    `<button class="flag-btn${extraClass?' '+extraClass:''}${flag[key]?' active':''}" data-bank-flag="${key}" data-bank-qid="${q.qid}">${label}</button>`
+  ).join('');
+  return `<div class="bank-item">
+    <div class="bank-meta">第${toChineseNum(q.chapterId)}章・${q.chapterName}　出處：${q.source||'無'}</div>
+    <div class="bank-text">${q.text}</div>
+    <div class="flag-row">${flagBtns}</div>
+    <textarea class="note-box" data-bank-note-qid="${q.qid}" placeholder="備註：為什麼錯、要注意什麼">${flag.note||''}</textarea>
+    <div class="note-saved" data-bank-note-saved="${q.qid}"></div>
+  </div>`;
+}
+function renderBankList(reset){
+  const list = bankFiltered();
+  document.getElementById('bankCount').textContent = '符合 '+list.length+' 題';
+  const box = document.getElementById('bankList');
+  if(reset) box.innerHTML = '';
+  const have = box.children.length;
+  box.insertAdjacentHTML('beforeend', list.slice(have, bankShown).map(bankItemHtml).join(''));
+  if(!list.length) box.innerHTML = '<div class="bank-empty">沒有符合條件的題目</div>';
+  document.getElementById('bankMoreBtn').classList.toggle('hidden', list.length <= bankShown);
+}
+document.getElementById('bankList').addEventListener('click', e=>{
+  const b = e.target.closest('[data-bank-flag]');
+  if(!b) return;
+  toggleFlag(b.dataset.bankQid, b.dataset.bankFlag);
+  renderBankList(true);
+});
+let bankNoteTimer = null;
+document.getElementById('bankList').addEventListener('input', e=>{
+  const t = e.target.closest('[data-bank-note-qid]');
+  if(!t) return;
+  clearTimeout(bankNoteTimer);
+  const qid = t.dataset.bankNoteQid, text = t.value;
+  bankNoteTimer = setTimeout(()=> saveNote(qid, text), 600);
+});
 
 onSelectionChanged();
 loadFlags();
