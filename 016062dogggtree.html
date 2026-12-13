@@ -540,6 +540,12 @@
       box-shadow: 0 5px 0 #e0b84c;
     }
 
+    .dock-talk {
+      background: #fff0f6;
+      color: #a13d6b;
+      box-shadow: 0 5px 0 #e3a0c0;
+    }
+
     /* 彈出選單遮罩與卡片 */
     .sheet-backdrop {
       position: fixed;
@@ -1083,7 +1089,10 @@
 
     <!-- 底部主按鈕 -->
     <div class="bottom-dock">
-      <button class="dock-btn dock-energy full" id="openEnergyBtn" type="button">🔋 沒能量了～</button>
+      <div class="dock-row" style="grid-template-columns: 0.85fr 1.3fr;">
+        <button class="dock-btn dock-talk" id="openCheckinBtn" type="button">🐶 跟小狗說話</button>
+        <button class="dock-btn dock-energy" id="openEnergyBtn" type="button">🔋 沒能量了～</button>
+      </div>
       <div class="dock-row">
         <button class="dock-btn dock-pet" id="openPetMenuBtn" type="button">🐾 毛孩選單</button>
         <button class="dock-btn dock-park" id="openParkBtn" type="button">🌳 公園</button>
@@ -1132,6 +1141,29 @@
           <div class="choice-emoji">🐾</div>
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- 彈窗：跟小狗說話（打卡：早安／吃飯／午休／晚安／自訂） -->
+  <div class="sheet-backdrop" id="checkinSheet">
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <h2 class="sheet-title">🐶 跟小狗說話</h2>
+        <button class="close-btn" data-close="checkinSheet" type="button">關閉</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
+        <button class="shop-btn" data-checkin="morning" type="button">☀️ 早安</button>
+        <button class="shop-btn" data-checkin="meal" type="button">🍚 吃飯</button>
+        <button class="shop-btn" data-checkin="nap" type="button">😴 午休</button>
+        <button class="shop-btn" data-checkin="night" type="button">🌙 晚安</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:14px;">
+        <input type="text" id="checkinCustomInput" placeholder="想說點別的也可以～" maxlength="60"
+          style="flex:1;min-width:0;border:2px solid var(--border);border-radius:14px;padding:9px 12px;font-size:13px;font-weight:700;background:#fff;color:var(--ink);" />
+        <button class="ctrl-pill go" id="checkinCustomBtn" type="button">記錄</button>
+      </div>
+      <div style="font-size:13px;font-weight:900;margin-bottom:8px;">今天說過的話</div>
+      <div class="coupon-list" id="checkinTodayList"></div>
     </div>
   </div>
 
@@ -1245,16 +1277,26 @@
         <h2 class="sheet-title">📅 每日紀錄</h2>
         <button class="close-btn" data-close="logSheet" type="button">關閉</button>
       </div>
-      <h3 style="margin:0 0 8px;font-size:14px;">📌 今天摘要</h3>
-      <div class="shop-box" style="margin-bottom:14px;">
-        <div id="todaySummary" style="font-size:13px;line-height:1.9;font-weight:700;color:var(--ink);"></div>
-        <div style="display:flex;gap:8px;margin-top:10px;">
+
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
+        <button class="ctrl-pill" id="openTodaySummaryBtn" type="button" style="flex:1;">📌 每日摘要</button>
+        <button class="ctrl-pill" id="toggleManualStudyBtn" type="button" style="flex:1;">➕ 補登時數</button>
+        <button class="ctrl-pill" id="exportCsvBtn" type="button" style="flex:1;">匯出 CSV</button>
+      </div>
+      <div id="manualStudyBox" style="display:none;margin-bottom:14px;">
+        <div style="display:flex;gap:8px;">
           <input type="number" id="manualStudyInput" min="1" max="600" placeholder="手動補讀書分鐘數"
             style="flex:1;min-width:0;border:2px solid var(--border);border-radius:14px;padding:9px 12px;font-size:13px;font-weight:700;background:#fff;color:var(--ink);" />
-          <button class="ctrl-pill go" id="addManualStudyBtn" type="button">➕ 加進今天</button>
+          <button class="ctrl-pill go" id="addManualStudyBtn" type="button">加入</button>
         </div>
         <p style="margin:6px 0 0;font-size:11px;color:var(--muted);font-weight:700;">手動補的時間不會獲得金幣，純粹記錄用～</p>
       </div>
+
+      <div style="display:flex;gap:8px;margin-bottom:14px;">
+        <button class="ctrl-pill" id="openCheckinLogBtn" type="button" style="flex:1;">💬 打卡紀錄</button>
+        <button class="ctrl-pill" id="openMemoHistoryBtn" type="button" style="flex:1;">📝 備忘紀錄</button>
+      </div>
+
       <table>
         <thead>
           <tr>
@@ -1267,11 +1309,6 @@
         </thead>
         <tbody id="logTbody"></tbody>
       </table>
-      <div style="display:flex;gap:8px;margin-top:12px;">
-        <button class="ctrl-pill" id="exportCsvBtn" type="button">匯出 CSV</button>
-      </div>
-      <h3 style="margin:16px 0 8px;font-size:14px;">📝 備忘紀錄</h3>
-      <div class="coupon-list" id="memoHistoryList"></div>
 
       <button class="ctrl-pill ghost" id="toggleImportBtn" type="button" style="margin-top:16px;width:100%;">🛠 匯入備份資料</button>
       <div id="importBox" style="display:none;margin-top:10px;">
@@ -1280,6 +1317,40 @@
           style="width:100%;box-sizing:border-box;border:2px solid var(--border);border-radius:14px;padding:9px 12px;font-size:12px;font-weight:700;background:#fff;color:var(--ink);resize:vertical;"></textarea>
         <button class="ctrl-pill go" id="confirmImportBtn" type="button" style="margin-top:8px;width:100%;">✅ 確定匯入</button>
       </div>
+    </div>
+  </div>
+
+  <!-- 彈窗：每日摘要（放大版，右下角隨機出現已解鎖的狗，對話泡泡顯示摘要內容） -->
+  <div class="sheet-backdrop" id="todaySummarySheet">
+    <div class="sheet-card" style="min-height:70dvh;position:relative;padding-bottom:160px;">
+      <div class="sheet-head">
+        <h2 class="sheet-title">📌 每日摘要</h2>
+        <button class="close-btn" data-close="todaySummarySheet" type="button">關閉</button>
+      </div>
+      <div class="speech-bubble" id="summaryBubbleText" style="text-align:left;max-width:100%;margin:10px 0 24px;"></div>
+      <div style="position:absolute;right:10px;bottom:10px;" id="summaryDogVisual"></div>
+    </div>
+  </div>
+
+  <!-- 彈窗：打卡紀錄（所有歷史，往前翻） -->
+  <div class="sheet-backdrop" id="checkinLogSheet">
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <h2 class="sheet-title">💬 打卡紀錄</h2>
+        <button class="close-btn" data-close="checkinLogSheet" type="button">關閉</button>
+      </div>
+      <div class="coupon-list" id="checkinHistoryList"></div>
+    </div>
+  </div>
+
+  <!-- 彈窗：備忘紀錄（所有已處理完的備忘，往前翻） -->
+  <div class="sheet-backdrop" id="memoHistorySheet">
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <h2 class="sheet-title">📝 備忘紀錄</h2>
+        <button class="close-btn" data-close="memoHistorySheet" type="button">關閉</button>
+      </div>
+      <div class="coupon-list" id="memoHistoryList"></div>
     </div>
   </div>
 
@@ -2125,7 +2196,7 @@
     }
 
     function emptyDay() {
-      return { studyCount: 0, walkCount: 0, lowEnergyCount: 0, coinsEarned: 0, studyMinutes: 0, fedCount: 0, fertCount: 0 };
+      return { studyCount: 0, walkCount: 0, lowEnergyCount: 0, coinsEarned: 0, studyMinutes: 0, walkMinutes: 0, fedCount: 0, fertCount: 0 };
     }
 
     function defaultState() {
@@ -2148,7 +2219,8 @@
         days: { [t]: emptyDay() },
         coupons: [], // { id, prize, wonAt, used }
         memos: [], // { id, text, createdAt }
-        memoHistory: [] // { id, text, createdAt, doneAt }
+        memoHistory: [], // { id, text, createdAt, doneAt }
+        checkins: [] // { id, type, label, emoji, timestamp }
       };
     }
 
@@ -2414,6 +2486,7 @@
       stopClock();
       if (isWalk) {
         today.walkCount += 1;
+        today.walkMinutes = (today.walkMinutes || 0) + elapsedMinutes;
       } else {
         today.studyCount += 1;
         today.studyMinutes = (today.studyMinutes || 0) + elapsedMinutes;
@@ -2853,15 +2926,33 @@
       }
     }
 
+    function getWeekRange(d = new Date()) {
+      const day = d.getDay(); // 0=Sun ... 6=Sat
+      const diffToMonday = day === 0 ? -6 : 1 - day;
+      const monday = new Date(d);
+      monday.setHours(0, 0, 0, 0);
+      monday.setDate(d.getDate() + diffToMonday);
+      const sunday = new Date(monday);
+      sunday.setDate(monday.getDate() + 6);
+      return { monday, sunday };
+    }
+
     function renderLogs() {
       const tbody = document.getElementById("logTbody");
       tbody.innerHTML = "";
-      Object.keys(state.days).sort().reverse().slice(0, 10).forEach(d => {
-        const r = state.days[d];
-        const tr = document.createElement("tr");
-        tr.innerHTML = `<td>${d.slice(5)}</td><td>${r.studyCount}</td><td>${r.walkCount}</td><td>${r.lowEnergyCount}</td><td>${r.coinsEarned || 0}</td>`;
-        tbody.appendChild(tr);
-      });
+      const { monday, sunday } = getWeekRange();
+      const mondayKey = dateKeyOf(monday.getTime());
+      const sundayKey = dateKeyOf(sunday.getTime());
+      Object.keys(state.days)
+        .filter(d => d >= mondayKey && d <= sundayKey)
+        .sort()
+        .reverse()
+        .forEach(d => {
+          const r = state.days[d];
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td>${d.slice(5)}</td><td>${r.studyCount}</td><td>${r.walkCount}</td><td>${r.lowEnergyCount}</td><td>${r.coinsEarned || 0}</td>`;
+          tbody.appendChild(tr);
+        });
     }
 
     function fmtDuration(mins) {
@@ -2879,21 +2970,49 @@
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     }
 
-    function renderTodaySummary() {
-      const el = document.getElementById("todaySummary");
+    function fmtClock(ts) {
+      const d = new Date(ts);
+      return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    }
+
+    function pickRandomUnlockedPet() {
+      const unlocked = PETS.slice(0, Math.min(PETS.length, state.unlockedPets));
+      return unlocked[Math.floor(Math.random() * unlocked.length)] || PETS[0];
+    }
+
+    function renderTodaySummaryBubble() {
+      const el = document.getElementById("summaryBubbleText");
       if (!el) return;
       const t = todayStr();
       const day = state.days[t] || emptyDay();
+      const todayCheckins = state.checkins
+        .filter(c => dateKeyOf(c.timestamp) === t)
+        .sort((a, b) => a.timestamp - b.timestamp);
+      const checkinText = todayCheckins.length
+        ? todayCheckins.map(c => `${c.emoji} ${escapeHtml(c.label)} ${fmtClock(c.timestamp)}`).join("、")
+        : "今天還沒打卡";
       const todayCoupons = state.coupons.filter(c => dateKeyOf(c.wonAt) === t);
       const prizeText = todayCoupons.length
         ? todayCoupons.map(c => escapeHtml(c.prize)).join("、")
         : "今天還沒抽過";
       el.innerHTML = `
-        <div>🕒 讀書時長：${fmtDuration(day.studyMinutes || 0)}</div>
+        <div>📅 ${t}</div>
+        <div>💬 打卡：${checkinText}</div>
+        <div>📚 讀書時長：${fmtDuration(day.studyMinutes || 0)}</div>
+        <div>🏃 運動時長：${fmtDuration(day.walkMinutes || 0)}</div>
         <div>🪙 今天獲得：${day.coinsEarned || 0} 枚金幣</div>
         <div>🍖 餵食 ${day.fedCount || 0} 次・🌱 施肥 ${day.fertCount || 0} 次</div>
         <div>🎁 抽獎：${prizeText}</div>
       `;
+    }
+
+    function openTodaySummarySheet() {
+      const pet = pickRandomUnlockedPet();
+      const tier = getPetTier(pet);
+      const visual = document.getElementById("summaryDogVisual");
+      if (visual) visual.innerHTML = renderDogSvg(pet, tier, false);
+      renderTodaySummaryBubble();
+      openSheet("todaySummarySheet");
     }
 
     function addManualStudyMinutes() {
@@ -2907,9 +3026,105 @@
       today.studyMinutes = (today.studyMinutes || 0) + mins;
       input.value = "";
       saveState();
-      renderTodaySummary();
       renderLogs();
       showToast(`已補上 ${mins} 分鐘讀書時間（不會獲得金幣）`);
+    }
+
+    // === 跟小狗說話（打卡：早安／吃飯／午休／晚安／自訂） ===
+    const CHECKIN_TYPES = {
+      morning: { label: "早安", emoji: "☀️" },
+      meal: { label: "吃飯", emoji: "🍚" },
+      nap: { label: "午休", emoji: "😴" },
+      night: { label: "晚安", emoji: "🌙" }
+    };
+
+    function checkinReplyLine(type, hour, petName) {
+      if (type === "morning") {
+        if (hour < 7) return `${petName}：起得真早！今天也要加油喔！`;
+        if (hour >= 11) return `${petName}：這麼晚才起床啊～不過有睡飽最重要！`;
+        return `${petName}：早安！今天也一起加油吧！`;
+      }
+      if (type === "night") {
+        if (hour >= 1 && hour < 5) return `${petName}：這麼晚了還不睡，要注意身體喔...`;
+        return `${petName}：晚安，好好休息，明天見！`;
+      }
+      if (type === "meal") return `${petName}：要好好吃飯才有力氣讀書喔！`;
+      if (type === "nap") return `${petName}：午休一下，養精蓄銳！`;
+      return `${petName}幫你記下來了！`;
+    }
+
+    function doCheckin(type, customText) {
+      const now = Date.now();
+      const hour = new Date(now).getHours();
+      let label, emoji;
+      if (type === "custom") {
+        const text = (customText || "").trim();
+        if (!text) {
+          showToast("先打一點內容再記錄喔！");
+          return;
+        }
+        label = text;
+        emoji = "📣";
+      } else {
+        const meta = CHECKIN_TYPES[type];
+        if (!meta) return;
+        label = meta.label;
+        emoji = meta.emoji;
+      }
+      state.checkins.push({
+        id: `${now}_${Math.random().toString(36).slice(2, 8)}`,
+        type,
+        label,
+        emoji,
+        timestamp: now
+      });
+      saveState();
+      renderCheckinTodayList();
+      const pet = getSelectedPet();
+      showToast(checkinReplyLine(type, hour, pet.name));
+    }
+
+    function renderCheckinTodayList() {
+      const list = document.getElementById("checkinTodayList");
+      if (!list) return;
+      const t = todayStr();
+      const todayCheckins = state.checkins
+        .filter(c => dateKeyOf(c.timestamp) === t)
+        .sort((a, b) => b.timestamp - a.timestamp);
+      if (!todayCheckins.length) {
+        list.innerHTML = `<div class="coupon-empty">今天還沒打卡，點上面的按鈕跟我說說話吧！</div>`;
+        return;
+      }
+      list.innerHTML = todayCheckins
+        .map(c => `<div class="coupon-row">
+            <div class="coupon-info">
+              <strong>${c.emoji} ${escapeHtml(c.label)}</strong>
+              <span>${fmtClock(c.timestamp)}</span>
+            </div>
+          </div>`)
+        .join("");
+    }
+
+    function renderCheckinHistory() {
+      const list = document.getElementById("checkinHistoryList");
+      if (!list) return;
+      if (!state.checkins.length) {
+        list.innerHTML = `<div class="coupon-empty">還沒有打卡紀錄。</div>`;
+        return;
+      }
+      const sorted = [...state.checkins].sort((a, b) => b.timestamp - a.timestamp).slice(0, 200);
+      list.innerHTML = sorted
+        .map(c => {
+          const d = new Date(c.timestamp);
+          const dateText = `${d.getMonth() + 1}/${d.getDate()}`;
+          return `<div class="coupon-row">
+            <div class="coupon-info">
+              <strong>${c.emoji} ${escapeHtml(c.label)}</strong>
+              <span>${dateText} ${fmtClock(c.timestamp)}</span>
+            </div>
+          </div>`;
+        })
+        .join("");
     }
 
     function importStateFromText() {
@@ -2934,6 +3149,7 @@
       merged.coupons = Array.isArray(parsed.coupons) ? parsed.coupons : [];
       merged.memos = Array.isArray(parsed.memos) ? parsed.memos : [];
       merged.memoHistory = Array.isArray(parsed.memoHistory) ? parsed.memoHistory : [];
+      merged.checkins = Array.isArray(parsed.checkins) ? parsed.checkins : [];
       const unlockedIds = PETS.slice(0, Math.min(PETS.length, merged.unlockedPets)).map(p => p.id);
       if (!unlockedIds.includes(merged.selectedPetId)) {
         merged.selectedPetId = unlockedIds[unlockedIds.length - 1] || "poodle";
@@ -3016,7 +3232,7 @@
       renderAchievements();
       renderLogs();
       renderMemoHistory();
-      renderTodaySummary();
+      renderCheckinTodayList();
     }
 
     // 用 document.body 而非 #appRoot 綁定，因為彈窗(sheet-backdrop)在 DOM 上是
@@ -3028,6 +3244,26 @@
 
       if (t.id === "openEnergyBtn") {
         openEnergyDialog();
+      } else if (t.id === "openCheckinBtn") {
+        renderCheckinTodayList();
+        openSheet("checkinSheet");
+      } else if (t.dataset.checkin) {
+        doCheckin(t.dataset.checkin);
+      } else if (t.id === "checkinCustomBtn") {
+        const input = document.getElementById("checkinCustomInput");
+        doCheckin("custom", input.value);
+        input.value = "";
+      } else if (t.id === "openTodaySummaryBtn") {
+        openTodaySummarySheet();
+      } else if (t.id === "toggleManualStudyBtn") {
+        const box = document.getElementById("manualStudyBox");
+        box.style.display = box.style.display === "none" ? "block" : "none";
+      } else if (t.id === "openCheckinLogBtn") {
+        renderCheckinHistory();
+        openSheet("checkinLogSheet");
+      } else if (t.id === "openMemoHistoryBtn") {
+        renderMemoHistory();
+        openSheet("memoHistorySheet");
       } else if (t.id === "openPetMenuBtn") {
         openSheet("petSheet");
       } else if (t.id === "openParkBtn") {
@@ -3146,6 +3382,15 @@
       if (e.key === "Enter") {
         e.preventDefault();
         addManualStudyMinutes();
+      }
+    });
+
+    document.getElementById("checkinCustomInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        const input = document.getElementById("checkinCustomInput");
+        doCheckin("custom", input.value);
+        input.value = "";
       }
     });
 
