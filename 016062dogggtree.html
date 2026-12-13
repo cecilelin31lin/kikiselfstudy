@@ -1272,6 +1272,14 @@
       </div>
       <h3 style="margin:16px 0 8px;font-size:14px;">📝 備忘紀錄</h3>
       <div class="coupon-list" id="memoHistoryList"></div>
+
+      <button class="ctrl-pill ghost" id="toggleImportBtn" type="button" style="margin-top:16px;width:100%;">🛠 匯入備份資料</button>
+      <div id="importBox" style="display:none;margin-top:10px;">
+        <p style="margin:0 0 8px;font-size:11px;color:var(--muted);font-weight:700;">把備份內容整段貼到下面，再按「確定匯入」。</p>
+        <textarea id="importStateInput" rows="4" placeholder="貼上備份內容…"
+          style="width:100%;box-sizing:border-box;border:2px solid var(--border);border-radius:14px;padding:9px 12px;font-size:12px;font-weight:700;background:#fff;color:var(--ink);resize:vertical;"></textarea>
+        <button class="ctrl-pill go" id="confirmImportBtn" type="button" style="margin-top:8px;width:100%;">✅ 確定匯入</button>
+      </div>
     </div>
   </div>
 
@@ -2904,6 +2912,41 @@
       showToast(`已補上 ${mins} 分鐘讀書時間（不會獲得金幣）`);
     }
 
+    function importStateFromText() {
+      const ta = document.getElementById("importStateInput");
+      const raw = ta.value.trim();
+      if (!raw) {
+        showToast("請先貼上備份內容喔");
+        return;
+      }
+      let parsed;
+      try {
+        parsed = JSON.parse(raw);
+      } catch (err) {
+        showToast("內容格式怪怪的，確認有完整複製貼上嗎？");
+        return;
+      }
+      const merged = { ...defaultState(), ...parsed };
+      const t = todayStr();
+      const incomingDays = parsed.days || {};
+      const firstDayData = Object.values(incomingDays)[0];
+      merged.days = { [t]: { ...emptyDay(), ...(firstDayData || {}) } };
+      merged.coupons = Array.isArray(parsed.coupons) ? parsed.coupons : [];
+      merged.memos = Array.isArray(parsed.memos) ? parsed.memos : [];
+      merged.memoHistory = Array.isArray(parsed.memoHistory) ? parsed.memoHistory : [];
+      const unlockedIds = PETS.slice(0, Math.min(PETS.length, merged.unlockedPets)).map(p => p.id);
+      if (!unlockedIds.includes(merged.selectedPetId)) {
+        merged.selectedPetId = unlockedIds[unlockedIds.length - 1] || "poodle";
+      }
+      state = merged;
+      saveState();
+      ta.value = "";
+      document.getElementById("importBox").style.display = "none";
+      closeAllSheets();
+      render();
+      showToast("匯入成功！");
+    }
+
     function exportCsv() {
       const rows = ["date,studyCount,walkCount,lowEnergyCount,coinsEarned,coinsTotal"];
       Object.keys(state.days).sort().forEach(d => {
@@ -3005,6 +3048,11 @@
         addMemo();
       } else if (t.id === "addManualStudyBtn") {
         addManualStudyMinutes();
+      } else if (t.id === "toggleImportBtn") {
+        const box = document.getElementById("importBox");
+        box.style.display = box.style.display === "none" ? "block" : "none";
+      } else if (t.id === "confirmImportBtn") {
+        importStateFromText();
       } else if (t.dataset.removeMemo) {
         removeMemo(t.dataset.removeMemo);
       } else if (t.id === "petVisual") {
