@@ -517,33 +517,33 @@
     }
 
     .dock-energy {
-      background: #fff2e8;
-      color: #b5451b;
-      box-shadow: 0 5px 0 #d89b7e;
+      background: #B0C4DE;
+      color: #1f3b57;
+      box-shadow: 0 5px 0 #8ba3c4;
     }
 
     .dock-pet {
-      background: #eefbe0;
-      color: #26641e;
-      box-shadow: 0 5px 0 #7ec258;
+      background: #E8828C;
+      color: #7a2530;
+      box-shadow: 0 5px 0 #d4616d;
     }
 
     .dock-park {
-      background: #e8f6ff;
-      color: #1a5e82;
-      box-shadow: 0 5px 0 #7ec0e0;
+      background: #DDA0DD;
+      color: #5c2d6b;
+      box-shadow: 0 5px 0 #c285c2;
     }
 
     .dock-draw {
-      background: #fff6d9;
-      color: #8a5a00;
-      box-shadow: 0 5px 0 #e0b84c;
+      background: #A8D5BA;
+      color: #1f6b42;
+      box-shadow: 0 5px 0 #82c29c;
     }
 
     .dock-talk {
-      background: #fff0f6;
-      color: #a13d6b;
-      box-shadow: 0 5px 0 #e3a0c0;
+      background: #d3c0ad;
+      color: #5c4a37;
+      box-shadow: 0 5px 0 #b89a7a;
     }
 
     /* 彈出選單遮罩與卡片 */
@@ -1089,7 +1089,7 @@
 
     <!-- 底部主按鈕 -->
     <div class="bottom-dock">
-      <div class="dock-row" style="grid-template-columns: 0.85fr 1.3fr;">
+      <div class="dock-row" style="grid-template-columns: 1fr 1fr;">
         <button class="dock-btn dock-talk" id="openCheckinBtn" type="button">🐶 跟小狗說話</button>
         <button class="dock-btn dock-energy" id="openEnergyBtn" type="button">🔋 沒能量了～</button>
       </div>
@@ -1181,7 +1181,7 @@
         </div>
         <div class="shop-row">
           <div class="stock-text">🦴 零食庫存：<span id="menuSnackStock">0</span> 份</div>
-          <button class="shop-btn" id="buySnackBtn" type="button">購買零食 (10🪙)</button>
+          <button class="shop-btn" id="buySnackBtn" type="button">購買零食 (8🪙)</button>
         </div>
         <div class="shop-row">
           <div class="stock-text">目前成長中：<span id="menuGrowingPet">-</span></div>
@@ -1212,7 +1212,7 @@
         </div>
         <div class="shop-row">
           <div class="stock-text">🌱 肥料庫存：<span id="parkFertStock">0</span> 份</div>
-          <button class="shop-btn" id="buyFertBtn" type="button">購買肥料 (10🪙)</button>
+          <button class="shop-btn" id="buyFertBtn" type="button">購買肥料 (8🪙)</button>
         </div>
       </div>
 
@@ -1364,7 +1364,7 @@
       <div class="shop-box">
         <div class="shop-row" style="margin-top:0;">
           <div>
-            <strong style="display:block;font-size:13px;font-weight:900;">抽一次要 15 枚金幣</strong>
+            <strong style="display:block;font-size:13px;font-weight:900;">抽一次要 10 枚金幣</strong>
             <span style="display:block;font-size:11px;color:var(--muted);font-weight:700;">目前金幣：<span id="drawCoinsText">0</span></span>
           </div>
           <button class="shop-btn" id="drawBtn" type="button">🎲 抽一次</button>
@@ -1428,10 +1428,10 @@
 
     const MIN_PRESETS = [15, 30, 50, 90];
     const MIN_PER_COIN = 15;
-    const SNACK_COST = 10;
-    const FERT_COST = 10;
+    const SNACK_COST = 8;
+    const FERT_COST = 8;
     const FEED_TO_MAX = 10;
-    const DRAW_COST = 15;
+    const DRAW_COST = 10;
 
     // 抽獎獎項（可以自己增減調整）
     const PRIZES = [
@@ -2521,7 +2521,13 @@
       "穩穩接住，一臉得意地把球放到你腳邊。",
       "跑得超快，咻一下就把球叼回來了！",
       "接住球之後開心地蹦蹦跳跳～",
-      "叼著球小跑步回來，眼睛亮晶晶看著你。"
+      "叼著球小跑步回來，眼睛亮晶晶看著你。",
+      "一個華麗轉身接住球，超得意地看著你！",
+      "追球追到一半還跌了一下，但還是叼回來了！",
+      "叼著球回來，順便蹭了蹭你的腳～",
+      "球都還沒落地就跳起來接住了，超厲害！",
+      "把球放到你手上，期待地搖著尾巴看你再丟一次。",
+      "開心地繞圈圈慶祝，球穩穩叼在嘴裡。"
     ];
 
     function resetBallPosition() {
