@@ -126,6 +126,16 @@
       white-space: nowrap;
     }
 
+    #memoCountBadge:not(:empty) {
+      display: inline-block;
+      margin-left: 2px;
+      background: #ff6b5e;
+      color: #fff;
+      border-radius: 999px;
+      padding: 0 5px;
+      font-size: 10px;
+    }
+
     /* 草地主舞台 */
     .meadow-card {
       position: relative;
@@ -287,6 +297,62 @@
 
     .timer-strip.show {
       display: flex;
+    }
+
+    /* 丟接球小遊戲 */
+    .fetch-strip {
+      position: relative;
+      z-index: 2;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.32);
+      backdrop-filter: blur(2px);
+      border: 2px solid var(--ink);
+      border-radius: 18px;
+      padding: 10px 12px;
+      margin-top: 6px;
+    }
+
+    .fetch-strip.show {
+      display: flex;
+    }
+
+    .fetch-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .fetch-throw-btn {
+      width: 100%;
+      font-size: 15px;
+      padding: 10px;
+    }
+
+    .fetch-throw-btn:disabled {
+      opacity: 0.55;
+    }
+
+    .pet-run-wrap {
+      transition: transform 0.5s ease-in-out;
+    }
+
+    .fetch-ball {
+      position: absolute;
+      left: 50%;
+      top: 38px;
+      width: 24px;
+      height: 24px;
+      margin-left: -12px;
+      font-size: 22px;
+      line-height: 1;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 5;
+      transform: translate(0, 0);
     }
 
     .timer-top-row {
@@ -861,6 +927,7 @@
       <div class="hud-chip">🌳 <span id="hudTreeCount">1/15</span></div>
       <div class="hud-right">
         <div class="hud-chip" id="cloudStatusChip">☁️</div>
+        <button class="tiny-pill" id="openMemoBtn" type="button">📝 備忘<span id="memoCountBadge"></span></button>
         <button class="tiny-pill" id="openLogBtn" type="button">📅 紀錄</button>
       </div>
     </div>
@@ -967,9 +1034,21 @@
       </div>
 
       <div class="pet-stage">
-        <div class="pet-visual-wrap" id="petVisual" role="button" tabindex="0" aria-label="拍拍小狗">
-          <div class="pet-visual-inner" id="petVisualInner"></div>
+        <div class="pet-run-wrap" id="petRunWrap">
+          <div class="pet-visual-wrap" id="petVisual" role="button" tabindex="0" aria-label="拍拍小狗">
+            <div class="pet-visual-inner" id="petVisualInner"></div>
+          </div>
         </div>
+        <div class="fetch-ball" id="fetchBall">🎾</div>
+      </div>
+
+      <!-- 當使用者選擇「一起玩丟接球」時顯示 -->
+      <div class="fetch-strip" id="fetchStrip">
+        <div class="fetch-top-row">
+          <div style="font-size:12px;font-weight:800;color:var(--muted);">🎾 丟接球時間，免費不計時</div>
+          <button class="ctrl-pill ghost" id="exitFetchBtn" type="button">結束</button>
+        </div>
+        <button class="ctrl-pill go fetch-throw-btn" id="throwBallBtn" type="button">🎾 丟球！</button>
       </div>
 
       <!-- 當使用者選擇「一起讀書」或「一起散步」時顯示倒數控制 -->
@@ -990,6 +1069,7 @@
           <input type="number" min="1" max="240" id="customMinInput" placeholder="分鐘" />
           <button class="ctrl-pill" id="applyCustomMinBtn" type="button">套用</button>
         </div>
+        <button class="ctrl-pill ghost" id="openMemoTimerBtn" type="button" style="width:100%;">🐶 請狗狗幫忙記得</button>
       </div>
     </section>
 
@@ -1012,7 +1092,7 @@
     </div>
   </div>
 
-  <!-- 彈窗 1：沒能量了～ -->
+  <!-- 彈窗 1：沒能量了～（問一起讀書或散步，或聽打氣） -->
   <div class="sheet-backdrop" id="energySheet">
     <div class="sheet-card">
       <div class="sheet-head">
@@ -1025,7 +1105,7 @@
       <div class="choice-list">
         <button class="choice-btn" id="chooseStudyBtn" type="button">
           <div>
-            <strong>📚 一起讀書學學吧</strong>
+            <strong>📚 一起讀書（番茄鐘）</strong>
             <span>依專注時長賺金幣，可以去商店換零食／肥料</span>
           </div>
           <div class="choice-emoji">📖</div>
@@ -1040,9 +1120,16 @@
         <button class="choice-btn" id="chooseCheerBtn" type="button">
           <div>
             <strong>💛 給我一點打氣</strong>
-            <span>讓小狗狗陪你喘口氣</span>
+            <span>讓校狗陪你喘口氣</span>
           </div>
           <div class="choice-emoji">✨</div>
+        </button>
+        <button class="choice-btn" id="chooseFetchBtn" type="button">
+          <div>
+            <strong>🎾 一起玩丟接球</strong>
+            <span>免費、不計時，可以一直玩</span>
+          </div>
+          <div class="choice-emoji">🐾</div>
         </button>
       </div>
     </div>
@@ -1158,6 +1245,16 @@
         <h2 class="sheet-title">📅 每日紀錄</h2>
         <button class="close-btn" data-close="logSheet" type="button">關閉</button>
       </div>
+      <h3 style="margin:0 0 8px;font-size:14px;">📌 今天摘要</h3>
+      <div class="shop-box" style="margin-bottom:14px;">
+        <div id="todaySummary" style="font-size:13px;line-height:1.9;font-weight:700;color:var(--ink);"></div>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <input type="number" id="manualStudyInput" min="1" max="600" placeholder="手動補讀書分鐘數"
+            style="flex:1;min-width:0;border:2px solid var(--border);border-radius:14px;padding:9px 12px;font-size:13px;font-weight:700;background:#fff;color:var(--ink);" />
+          <button class="ctrl-pill go" id="addManualStudyBtn" type="button">➕ 加進今天</button>
+        </div>
+        <p style="margin:6px 0 0;font-size:11px;color:var(--muted);font-weight:700;">手動補的時間不會獲得金幣，純粹記錄用～</p>
+      </div>
       <table>
         <thead>
           <tr>
@@ -1172,8 +1269,9 @@
       </table>
       <div style="display:flex;gap:8px;margin-top:12px;">
         <button class="ctrl-pill" id="exportCsvBtn" type="button">匯出 CSV</button>
-        <button class="ctrl-pill" id="resetAllBtn" type="button">重置資料</button>
       </div>
+      <h3 style="margin:16px 0 8px;font-size:14px;">📝 備忘紀錄</h3>
+      <div class="coupon-list" id="memoHistoryList"></div>
     </div>
   </div>
 
@@ -1195,6 +1293,42 @@
       </div>
       <div style="font-size:13px;font-weight:900;margin-bottom:8px;">🎫 我的抽獎券</div>
       <div class="coupon-list" id="couponList"></div>
+    </div>
+  </div>
+
+  <!-- 彈窗：計時結束提醒（一定要按確認才會結算，不按就繼續累計超時） -->
+  <div class="sheet-backdrop" id="timeUpSheet">
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <h2 class="sheet-title">⏰ 時間到囉！</h2>
+      </div>
+      <p style="margin:0 0 14px;font-size:13px;font-weight:800;line-height:1.6;">
+        這次設定的 <span id="timeUpPlannedMin">15</span> 分鐘到了！如果還想繼續，先不要按確認，我會幫你繼續算時間；準備好結束了再按下面的按鈕。
+      </p>
+      <div style="font-size:30px;font-weight:900;text-align:center;margin-bottom:6px;" id="timeUpClock">+00:00</div>
+      <div style="font-size:11px;color:var(--muted);font-weight:700;text-align:center;margin-bottom:14px;">已經超時的時間</div>
+      <button class="choice-btn" id="confirmTimeUpBtn" type="button" style="justify-content:center;">
+        <strong>✅ 確認，結束這次</strong>
+      </button>
+    </div>
+  </div>
+
+  <!-- 彈窗：請狗狗幫忙記得（讀書/散步中想到什麼先丟給狗狗記著，不中斷計時） -->
+  <div class="sheet-backdrop" id="memoSheet">
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <h2 class="sheet-title">🐶 請狗狗幫忙記得</h2>
+        <button class="close-btn" data-close="memoSheet" type="button">關閉</button>
+      </div>
+      <p style="margin:0 0 10px;font-size:12px;color:var(--muted);font-weight:700;">
+        先專心讀書，想到什麼先丟給我記著，讀完再來處理～
+      </p>
+      <div style="display:flex;gap:8px;margin-bottom:14px;">
+        <input type="text" id="memoInput" placeholder="要記什麼呢？" maxlength="80"
+          style="flex:1;min-width:0;border:2px solid var(--border);border-radius:14px;padding:9px 12px;font-size:13px;font-weight:700;background:#fff;color:var(--ink);" />
+        <button class="ctrl-pill go" id="saveMemoBtn" type="button">記下來</button>
+      </div>
+      <div class="coupon-list" id="memoList"></div>
     </div>
   </div>
 
@@ -1983,7 +2117,7 @@
     }
 
     function emptyDay() {
-      return { studyCount: 0, walkCount: 0, lowEnergyCount: 0, coinsEarned: 0 };
+      return { studyCount: 0, walkCount: 0, lowEnergyCount: 0, coinsEarned: 0, studyMinutes: 0, fedCount: 0, fertCount: 0 };
     }
 
     function defaultState() {
@@ -2004,7 +2138,9 @@
         running: false,
         updatedAt: Date.now(),
         days: { [t]: emptyDay() },
-        coupons: [] // { id, prize, wonAt, used }
+        coupons: [], // { id, prize, wonAt, used }
+        memos: [], // { id, text, createdAt }
+        memoHistory: [] // { id, text, createdAt, doneAt }
       };
     }
 
@@ -2101,6 +2237,11 @@
       return PETS[Math.min(state.unlockedPets, PETS.length) - 1];
     }
 
+    function getPetTier(pet) {
+      const frontier = getFrontierPet();
+      return pet.id === frontier.id ? tierFromFeedCount(state.dogFeedCount) : 3;
+    }
+
     function getCurrentTree() {
       return TREES[Math.min(state.unlockedTrees, TREES.length) - 1];
     }
@@ -2160,6 +2301,7 @@
 
     function selectActivity(mode) {
       stopClock();
+      exitFetchMode(true);
       const pet = getSelectedPet();
       if (mode === "cheer") {
         closeAllSheets();
@@ -2204,13 +2346,40 @@
       if (intervalId) clearInterval(intervalId);
       intervalId = setInterval(() => {
         state.secondsLeft -= 1;
+        document.getElementById("timerClock").textContent = fmtSec(state.secondsLeft);
         if (state.secondsLeft <= 0) {
-          finishActivity();
-        } else {
-          document.getElementById("timerClock").textContent = fmtSec(state.secondsLeft);
+          if (!timeUpShown) {
+            timeUpShown = true;
+            showTimeUpPrompt();
+          }
+          updateTimeUpOvertime();
         }
       }, 1000);
       render();
+    }
+
+    // 時間到了的提示：不會自動結束，要按「確認」才會真的結算，
+    // 沒按就讓計時繼續跑（往超時方向累計），這樣可以看到自己實際讀了多久。
+    let timeUpShown = false;
+
+    function showTimeUpPrompt() {
+      const mins = state.activityMode === "walk" ? state.walkMin : state.studyMin;
+      document.getElementById("timeUpPlannedMin").textContent = mins;
+      updateTimeUpOvertime();
+      openSheet("timeUpSheet");
+      showToast("⏰ 時間到囉！");
+    }
+
+    function updateTimeUpOvertime() {
+      const el = document.getElementById("timeUpClock");
+      if (!el) return;
+      const overtimeSec = Math.max(0, -state.secondsLeft);
+      el.textContent = "+" + fmtSec(overtimeSec);
+    }
+
+    function confirmTimeUp() {
+      closeAllSheets();
+      finishActivity();
     }
 
     function finishActivity() {
@@ -2218,11 +2387,12 @@
       const pet = getSelectedPet();
       const isWalk = state.activityMode === "walk";
       const mins = isWalk ? state.walkMin : state.studyMin;
-      // 依「實際經過的時間」算金幣，不是只要按下去就給整段的錢
+      // 依「實際經過的時間」算金幣（含超時的部分），不是只要按下去就給整段的錢
       const totalSeconds = mins * 60;
-      const elapsedSeconds = Math.max(0, totalSeconds - Math.max(0, state.secondsLeft));
+      const elapsedSeconds = Math.max(0, totalSeconds - state.secondsLeft);
       const elapsedMinutes = Math.floor(elapsedSeconds / 60);
       const coinsEarned = Math.floor(elapsedMinutes / MIN_PER_COIN);
+      timeUpShown = false;
 
       if (coinsEarned <= 0) {
         // 時間還不夠一枚金幣，不結算、不中斷，讓使用者可以繼續這一段
@@ -2238,6 +2408,7 @@
         today.walkCount += 1;
       } else {
         today.studyCount += 1;
+        today.studyMinutes = (today.studyMinutes || 0) + elapsedMinutes;
       }
       state.coins += coinsEarned;
       today.coinsEarned += coinsEarned;
@@ -2251,11 +2422,122 @@
 
     function cancelActivity() {
       stopClock();
+      timeUpShown = false;
       state.activityMode = "idle";
       state.secondsLeft = 0;
       setBubble(`${getSelectedPet().name}先在草地上等你，準備好再回來找我！`);
       saveState();
       render();
+    }
+
+    // === 丟接球小遊戲（免費、不計時，進度不記錄，純互動放鬆用） ===
+    let fetchModeOn = false;
+    let fetchBusy = false;
+
+    const FETCH_LINES = [
+      "叼著球飛奔回來，尾巴搖得超用力！",
+      "接到球了，開心地繞了你一圈！",
+      "穩穩接住，一臉得意地把球放到你腳邊。",
+      "跑得超快，咻一下就把球叼回來了！",
+      "接住球之後開心地蹦蹦跳跳～",
+      "叼著球小跑步回來，眼睛亮晶晶看著你。"
+    ];
+
+    function resetBallPosition() {
+      fetchBusy = false;
+      const ball = document.getElementById("fetchBall");
+      const runWrap = document.getElementById("petRunWrap");
+      if (ball) {
+        ball.style.transition = "none";
+        ball.style.opacity = "0";
+        ball.style.transform = "translate(0px, 0px)";
+      }
+      if (runWrap) {
+        runWrap.style.transition = "none";
+        runWrap.style.transform = "translateX(0px)";
+      }
+      const btn = document.getElementById("throwBallBtn");
+      if (btn) btn.disabled = false;
+    }
+
+    function enterFetchMode() {
+      stopClock();
+      state.activityMode = "idle"; // 先結束讀書/散步計時，避免兩個控制列同時出現
+      state.secondsLeft = 0;
+      closeAllSheets();
+      fetchModeOn = true;
+      resetBallPosition();
+      document.getElementById("fetchStrip").classList.add("show");
+      setBubble(`${getSelectedPet().name}叼著球跑過來，按「丟球！」試試看～`);
+      hopPet();
+      saveState();
+      render();
+    }
+
+    function exitFetchMode(silent) {
+      if (!fetchModeOn) return;
+      fetchModeOn = false;
+      const strip = document.getElementById("fetchStrip");
+      if (strip) strip.classList.remove("show");
+      resetBallPosition();
+      if (!silent) {
+        setBubble(`${getSelectedPet().name}在草地上休息一下～`);
+        render();
+      }
+    }
+
+    function throwBall() {
+      if (!fetchModeOn || fetchBusy) return;
+      fetchBusy = true;
+      const btn = document.getElementById("throwBallBtn");
+      btn.disabled = true;
+
+      const ball = document.getElementById("fetchBall");
+      const runWrap = document.getElementById("petRunWrap");
+      const pet = getSelectedPet();
+      const tier = getPetTier(pet);
+
+      const dir = Math.random() < 0.5 ? -1 : 1;
+      const dist = 70 + Math.random() * 65;
+      const targetX = dir * dist;
+
+      // 1) 球飛出去
+      ball.style.transition = "none";
+      ball.style.opacity = "1";
+      ball.style.transform = "translate(0px, 0px)";
+      void ball.offsetWidth;
+      ball.style.transition = "transform 0.45s cubic-bezier(.3,.6,.4,1)";
+      ball.style.transform = `translate(${targetX}px, -46px)`;
+      setBubble(`球飛出去囉！${pet.name}追上去了～`);
+
+      setTimeout(() => {
+        // 2) 球落地、狗狗跑過去接
+        ball.style.transition = "transform 0.22s ease-in";
+        ball.style.transform = `translate(${targetX}px, 0px)`;
+        runWrap.style.transform = `translateX(${targetX}px)`;
+        document.getElementById("petVisualInner").innerHTML = renderDogSvg(pet, tier, true);
+      }, 460);
+
+      setTimeout(() => {
+        // 3) 接到球
+        ball.style.opacity = "0";
+        hopPet();
+        setBubble(`${pet.name}${FETCH_LINES[Math.floor(Math.random() * FETCH_LINES.length)]}`);
+      }, 460 + 420);
+
+      setTimeout(() => {
+        // 4) 跑回來
+        runWrap.style.transform = "translateX(0px)";
+      }, 460 + 420 + 200);
+
+      setTimeout(() => {
+        // 5) 回到待機姿勢，按鈕恢復，可以再丟一次
+        if (fetchModeOn) {
+          document.getElementById("petVisualInner").innerHTML = renderDogSvg(pet, tier, false);
+        }
+        btn.disabled = false;
+        fetchBusy = false;
+      }, 460 + 420 + 200 + 500);
     }
 
     function buySnack() {
@@ -2336,6 +2618,89 @@
         .join("");
     }
 
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, c => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[c]));
+    }
+
+    // === 請狗狗幫忙記得（讀書/散步中想到什麼先丟給狗狗記著，不中斷計時） ===
+    function addMemo() {
+      const input = document.getElementById("memoInput");
+      const text = input.value.trim();
+      if (!text) {
+        showToast("先打一點內容再記下來喔！");
+        return;
+      }
+      state.memos.push({
+        id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+        text,
+        createdAt: Date.now()
+      });
+      input.value = "";
+      saveState();
+      renderMemos();
+      showToast(`記好了，${getSelectedPet().name}幫你顧著！`);
+    }
+
+    function removeMemo(id) {
+      const memo = state.memos.find(m => m.id === id);
+      if (memo) {
+        state.memoHistory.unshift({ ...memo, doneAt: Date.now() });
+        state.memoHistory = state.memoHistory.slice(0, 200);
+      }
+      state.memos = state.memos.filter(m => m.id !== id);
+      saveState();
+      renderMemos();
+      renderMemoHistory();
+    }
+
+    function renderMemos() {
+      const badge = document.getElementById("memoCountBadge");
+      if (badge) badge.textContent = state.memos.length ? state.memos.length : "";
+      const list = document.getElementById("memoList");
+      if (!list) return;
+      if (!state.memos.length) {
+        list.innerHTML = `<div class="coupon-empty">目前沒有要記的事，想到什麼都可以先丟給我！</div>`;
+        return;
+      }
+      const sorted = [...state.memos].sort((a, b) => b.createdAt - a.createdAt);
+      list.innerHTML = sorted
+        .map(m => `<div class="coupon-row">
+            <div class="coupon-info">
+              <strong>📝 ${escapeHtml(m.text)}</strong>
+            </div>
+            <button class="coupon-toggle-btn" type="button" data-remove-memo="${m.id}">✓ 處理好了</button>
+          </div>`)
+        .join("");
+    }
+
+    function renderMemoHistory() {
+      const list = document.getElementById("memoHistoryList");
+      if (!list) return;
+      if (!state.memoHistory.length) {
+        list.innerHTML = `<div class="coupon-empty">還沒有處理完的備忘，記完又處理好之後會顯示在這裡。</div>`;
+        return;
+      }
+      const sorted = [...state.memoHistory].sort((a, b) => b.doneAt - a.doneAt).slice(0, 50);
+      list.innerHTML = sorted
+        .map(m => {
+          const d = new Date(m.doneAt);
+          const dateText = `${d.getMonth() + 1}/${d.getDate()}`;
+          return `<div class="coupon-row used">
+            <div class="coupon-info">
+              <strong>📝 ${escapeHtml(m.text)}</strong>
+              <span>${dateText} 處理完畢</span>
+            </div>
+          </div>`;
+        })
+        .join("");
+    }
+
     function feedPet() {
       if (state.snackStock <= 0) {
         showToast("目前沒有零食，先去商店買一份吧！");
@@ -2343,6 +2708,7 @@
       }
       state.snackStock -= 1;
       state.dogFeedCount += 1;
+      getToday().fedCount = (getToday().fedCount || 0) + 1;
       const frontier = getFrontierPet();
       if (state.dogFeedCount >= FEED_TO_MAX) {
         state.dogFeedCount = 0;
@@ -2372,6 +2738,7 @@
       }
       state.fertStock -= 1;
       state.treeFeedCount += 1;
+      getToday().fertCount = (getToday().fertCount || 0) + 1;
       const frontierTree = getCurrentTree();
       if (state.treeFeedCount >= FEED_TO_MAX) {
         state.treeFeedCount = 0;
@@ -2489,6 +2856,54 @@
       });
     }
 
+    function fmtDuration(mins) {
+      const total = mins || 0;
+      if (total <= 0) return "0 分鐘";
+      const h = Math.floor(total / 60);
+      const m = total % 60;
+      if (h <= 0) return `${m} 分鐘`;
+      if (m <= 0) return `${h} 小時`;
+      return `${h} 小時 ${m} 分鐘`;
+    }
+
+    function dateKeyOf(ts) {
+      const d = new Date(ts);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function renderTodaySummary() {
+      const el = document.getElementById("todaySummary");
+      if (!el) return;
+      const t = todayStr();
+      const day = state.days[t] || emptyDay();
+      const todayCoupons = state.coupons.filter(c => dateKeyOf(c.wonAt) === t);
+      const prizeText = todayCoupons.length
+        ? todayCoupons.map(c => escapeHtml(c.prize)).join("、")
+        : "今天還沒抽過";
+      el.innerHTML = `
+        <div>🕒 讀書時長：${fmtDuration(day.studyMinutes || 0)}</div>
+        <div>🪙 今天獲得：${day.coinsEarned || 0} 枚金幣</div>
+        <div>🍖 餵食 ${day.fedCount || 0} 次・🌱 施肥 ${day.fertCount || 0} 次</div>
+        <div>🎁 抽獎：${prizeText}</div>
+      `;
+    }
+
+    function addManualStudyMinutes() {
+      const input = document.getElementById("manualStudyInput");
+      const mins = parseInt(input.value, 10);
+      if (!mins || mins <= 0) {
+        showToast("請輸入大於 0 的分鐘數喔");
+        return;
+      }
+      const today = getToday();
+      today.studyMinutes = (today.studyMinutes || 0) + mins;
+      input.value = "";
+      saveState();
+      renderTodaySummary();
+      renderLogs();
+      showToast(`已補上 ${mins} 分鐘讀書時間（不會獲得金幣）`);
+    }
+
     function exportCsv() {
       const rows = ["date,studyCount,walkCount,lowEnergyCount,coinsEarned,coinsTotal"];
       Object.keys(state.days).sort().forEach(d => {
@@ -2518,7 +2933,7 @@
       const card = document.getElementById("meadowCard");
       card.className = "meadow-card" + (isWalk ? " walking" : "");
 
-      const petTier = pet.id === frontier.id ? tierFromFeedCount(state.dogFeedCount) : 3;
+      const petTier = getPetTier(pet);
       const visualInner = document.getElementById("petVisualInner");
       visualInner.innerHTML = renderDogSvg(pet, petTier, isWalk);
       visualInner.style.transform = petTier >= 3 ? "scale(1.18)" : petTier >= 2 ? "scale(1.08)" : "scale(1)";
@@ -2557,6 +2972,8 @@
       renderTreeGrid();
       renderAchievements();
       renderLogs();
+      renderMemoHistory();
+      renderTodaySummary();
     }
 
     // 用 document.body 而非 #appRoot 綁定，因為彈窗(sheet-backdrop)在 DOM 上是
@@ -2581,9 +2998,18 @@
         drawPrize();
       } else if (t.dataset.toggleCoupon) {
         toggleCoupon(t.dataset.toggleCoupon);
+      } else if (t.id === "openMemoBtn" || t.id === "openMemoTimerBtn") {
+        renderMemos();
+        openSheet("memoSheet");
+      } else if (t.id === "saveMemoBtn") {
+        addMemo();
+      } else if (t.id === "addManualStudyBtn") {
+        addManualStudyMinutes();
+      } else if (t.dataset.removeMemo) {
+        removeMemo(t.dataset.removeMemo);
       } else if (t.id === "petVisual") {
         const pet = getSelectedPet();
-        setBubble(`${pet.name}開心地搖搖尾巴：需要幫忙就點左下角「沒能量了～」！`);
+        setBubble(`${pet.name}開心地搖搖尾巴：需要幫忙嗎？`);
         hopPet();
       } else if (t.id === "toggleTimerBtn") {
         toggleClock();
@@ -2591,6 +3017,12 @@
         finishActivity();
       } else if (t.id === "cancelSessionBtn") {
         cancelActivity();
+      } else if (t.id === "throwBallBtn") {
+        throwBall();
+      } else if (t.id === "exitFetchBtn") {
+        exitFetchMode();
+      } else if (t.id === "confirmTimeUpBtn") {
+        confirmTimeUp();
       } else if (t.id === "customMinToggleBtn") {
         const row = document.getElementById("customMinRow");
         row.classList.toggle("show");
@@ -2640,17 +3072,8 @@
     document.getElementById("chooseStudyBtn").addEventListener("click", () => selectActivity("study"));
     document.getElementById("chooseWalkBtn").addEventListener("click", () => selectActivity("walk"));
     document.getElementById("chooseCheerBtn").addEventListener("click", () => selectActivity("cheer"));
+    document.getElementById("chooseFetchBtn").addEventListener("click", enterFetchMode);
     document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
-
-    document.getElementById("resetAllBtn").addEventListener("click", () => {
-      stopClock();
-      state = defaultState();
-      saveState();
-      closeAllSheets();
-      setBubble("已重置為全新開始！第一隻貴賓「妹妹」在草地上陪你～");
-      render();
-      showToast("已重置");
-    });
 
     document.querySelectorAll("[data-close]").forEach(btn => {
       btn.addEventListener("click", closeAllSheets);
@@ -2658,12 +3081,29 @@
 
     document.querySelectorAll(".sheet-backdrop").forEach(backdrop => {
       backdrop.addEventListener("click", (e) => {
+        // 時間到的提醒一定要按「確認」才能關，點背景不能偷偷關掉
+        if (backdrop.id === "timeUpSheet") return;
         if (e.target === backdrop) closeAllSheets();
       });
     });
 
+    document.getElementById("memoInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addMemo();
+      }
+    });
+
+    document.getElementById("manualStudyInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addManualStudyMinutes();
+      }
+    });
+
     if (CLOUD_URL) setCloudStatus("同步中…");
     render();
+    renderMemos();
     syncPull();
   </script>
 </body>
