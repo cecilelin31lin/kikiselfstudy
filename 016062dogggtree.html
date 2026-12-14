@@ -1129,7 +1129,7 @@
         <button class="choice-btn" id="chooseCheerBtn" type="button">
           <div>
             <strong>💛 給我一點打氣</strong>
-            <span>讓校狗陪你喘口氣</span>
+            <span>讓小狗陪你喘口氣</span>
           </div>
           <div class="choice-emoji">✨</div>
         </button>
@@ -1289,7 +1289,7 @@
             style="flex:1;min-width:0;border:2px solid var(--border);border-radius:14px;padding:9px 12px;font-size:13px;font-weight:700;background:#fff;color:var(--ink);" />
           <button class="ctrl-pill go" id="addManualStudyBtn" type="button">加入</button>
         </div>
-        <p style="margin:6px 0 0;font-size:11px;color:var(--muted);font-weight:700;">手動補的時間不會獲得金幣，純粹記錄用～</p>
+        <p style="margin:6px 0 0;font-size:11px;color:var(--muted);font-weight:700;">會依照每 15 分鐘 1 枚金幣的規則一起補上金幣喔～</p>
       </div>
 
       <div style="display:flex;gap:8px;margin-bottom:14px;">
@@ -3030,10 +3030,19 @@
       }
       const today = getToday();
       today.studyMinutes = (today.studyMinutes || 0) + mins;
+      const coinsEarned = Math.floor(mins / MIN_PER_COIN);
+      if (coinsEarned > 0) {
+        state.coins += coinsEarned;
+        today.coinsEarned = (today.coinsEarned || 0) + coinsEarned;
+      }
       input.value = "";
       saveState();
-      renderLogs();
-      showToast(`已補上 ${mins} 分鐘讀書時間（不會獲得金幣）`);
+      render();
+      showToast(
+        coinsEarned > 0
+          ? `已補上 ${mins} 分鐘讀書時間，獲得 ${coinsEarned} 枚金幣 🪙`
+          : `已補上 ${mins} 分鐘讀書時間（還沒滿 ${MIN_PER_COIN} 分鐘，這次沒有金幣）`
+      );
     }
 
     // === 跟小狗說話（打卡：早安／吃飯／午休／晚安／自訂） ===
