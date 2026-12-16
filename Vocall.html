@@ -622,7 +622,17 @@ const blueThemes=[
 {main:'#AFC8E8',hover:'#91B1D9',rgb:'175,200,232'},
 {main:'#BDBCE8',hover:'#A3A1D9',rgb:'189,188,232'},
 {main:'#D1B9E6',hover:'#BE9ED8',rgb:'209,185,230'},
-{main:'#E7B9CF',hover:'#D79DBA',rgb:'231,185,207'}
+{main:'#A3C4DC', hover:'#8FACC2', rgb:'163,196,220'},  // 冰川藍
+{main:'#B7C9D6', hover:'#A1B1BC', rgb:'183,201,214'},  // 霜霧灰藍
+{main:'#8EA9C1', hover:'#7D95AA', rgb:'142,169,193'},  // 冬夜湖藍
+{main:'#C9D3DD', hover:'#B1BAC2', rgb:'201,211,221'},  // 銀雪灰
+{main:'#BFB8D6', hover:'#A8A2BC', rgb:'191,184,214'},  // 雪夜薰衣草
+{main:'#6F8F7A', hover:'#627E6B', rgb:'111,143,122'},  // 松針綠
+{main:'#8FA89B', hover:'#7E9488', rgb:'143,168,155'},  // 冷杉灰綠
+{main:'#A85C66', hover:'#94515A', rgb:'168,92,102'},   // 冬莓紅
+{main:'#B07A86', hover:'#9B6B76', rgb:'176,122,134'},  // 熱紅酒玫瑰
+{main:'#8B6E5E', hover:'#7A6153', rgb:'139,110,94'},   // 熱可可
+{main:'#E7B9CF',hover:'#D79DBA',rgb:'231,185,207'}, //顏色專區
 ];
 let lastTheme=-1;function applyRandomTheme(){let i=Math.floor(Math.random()*blueThemes.length);if(blueThemes.length>1&&i===lastTheme)i=(i+1+Math.floor(Math.random()*(blueThemes.length-1)))%blueThemes.length;lastTheme=i;const t=blueThemes[i],r=document.documentElement.style;r.setProperty('--theme-main',t.main);r.setProperty('--theme-hover',t.hover);r.setProperty('--theme-soft',`rgba(${t.rgb},.22)`);r.setProperty('--theme-selected',`rgba(${t.rgb},.30)`);r.setProperty('--theme-rgb',t.rgb)}applyRandomTheme();
 const words = [
