@@ -620,8 +620,6 @@ const blueThemes=[
 {main:'#A6DCC8',hover:'#88CBB2',rgb:'166,220,200'},
 {main:'#A5D9E2',hover:'#86C5D1',rgb:'165,217,226'},
 {main:'#AFC8E8',hover:'#91B1D9',rgb:'175,200,232'},
-{main:'#BDBCE8',hover:'#A3A1D9',rgb:'189,188,232'},
-{main:'#D1B9E6',hover:'#BE9ED8',rgb:'209,185,230'},
 {main:'#A3C4DC', hover:'#8FACC2', rgb:'163,196,220'},  // 冰川藍
 {main:'#B7C9D6', hover:'#A1B1BC', rgb:'183,201,214'},  // 霜霧灰藍
 {main:'#8EA9C1', hover:'#7D95AA', rgb:'142,169,193'},  // 冬夜湖藍
@@ -632,6 +630,8 @@ const blueThemes=[
 {main:'#A85C66', hover:'#94515A', rgb:'168,92,102'},   // 冬莓紅
 {main:'#B07A86', hover:'#9B6B76', rgb:'176,122,134'},  // 熱紅酒玫瑰
 {main:'#8B6E5E', hover:'#7A6153', rgb:'139,110,94'},   // 熱可可
+{main:'#BDBCE8',hover:'#A3A1D9',rgb:'189,188,232'},
+{main:'#D1B9E6',hover:'#BE9ED8',rgb:'209,185,230'},
 {main:'#E7B9CF',hover:'#D79DBA',rgb:'231,185,207'}, //顏色專區
 ];
 let lastTheme=-1;function applyRandomTheme(){let i=Math.floor(Math.random()*blueThemes.length);if(blueThemes.length>1&&i===lastTheme)i=(i+1+Math.floor(Math.random()*(blueThemes.length-1)))%blueThemes.length;lastTheme=i;const t=blueThemes[i],r=document.documentElement.style;r.setProperty('--theme-main',t.main);r.setProperty('--theme-hover',t.hover);r.setProperty('--theme-soft',`rgba(${t.rgb},.22)`);r.setProperty('--theme-selected',`rgba(${t.rgb},.30)`);r.setProperty('--theme-rgb',t.rgb)}applyRandomTheme();
@@ -942,10 +942,6 @@ const words = [
     {en: 'She knitted a sweater with a ball of yarn.', zh: '她用一團毛線織了一件毛衣。'},
     {en: 'Grandpa loves to spin a yarn about his childhood.', zh: '爺爺喜歡講述他童年的奇聞趣事。'}
   ], avoid: [], roots: [], usages: [], forms: [], kk: 'jɑrn' },
-  { word: 'spectator', meaning: '觀眾、旁觀者', pos: 'n.', sentences: [
-    {en: 'The stadium was packed with thousands of spectators.', zh: '體育場裡擠滿了成千上萬的觀眾。'},
-    {en: 'The match attracted a large crowd of spectators.', zh: '這場比賽吸引了大量的觀眾。'}
-  ], avoid: [], roots: [], usages: [], forms: [], kk: 'ˋspɛkˏtetɚ' },
   { word: 'synthetic', meaning: '合成的', pos: 'adj.', sentences: [
     {en: 'Nylon was the first synthetic, or artificial, fiber.', zh: '尼龍是第一種合成或人造纖維。'}
   ], avoid: [], roots: [], usages: [], forms: [], kk: 'sɪnˋθɛtɪk' },
@@ -2034,7 +2030,7 @@ const words = [
 { word: 'marvel', meaning: '驚奇、驚嘆；奇蹟、令人驚嘆的事物', pos: 'n., v.', sentences: [
     {en: 'We marveled at the beauty of the sunset.', zh: '我們對日落的美景感到驚嘆。'},
     {en: 'The Great Wall is one of the marvels of the world.', zh: '長城是世界奇蹟之一。'}
-  ], avoid: [], roots: ['astonishing'], usages: ['marvel at 對……感到驚嘆', 'a marvel of ……的奇蹟'], forms: [], kk: 'ˋmɑrvḷ' },
+  ], avoid: [], roots: [], usages: ['marvel at 對……感到驚嘆', 'a marvel of ……的奇蹟'], forms: [], kk: 'ˋmɑrvḷ' },
 { word: 'vibrant', meaning: '充滿活力的、鮮豔的、震動的', pos: 'adj.', sentences: [
     {en: 'The city has a vibrant nightlife.', zh: '這座城市有充滿活力的夜生活。'},
     {en: 'She was wearing a vibrant red dress.', zh: '她穿著一件鮮豔的紅色洋裝。'}
@@ -2372,7 +2368,7 @@ const words = [
 { word: 'spectator', meaning: '旁觀者、觀眾', pos: 'n.', sentences: [
     {en: 'The spectators went wild when the batter hit a homerun.', zh: '打擊手擊出全壘打時，觀眾們都瘋狂了。'},
     {en: 'He was just a passive spectator to the argument.', zh: '他只是那場爭論的被動旁觀者。'}
-  ], avoid: [], roots: ['spect, spic'], usages: [], forms: [], kk: 'ˋspɛktetɚ' },
+  ], avoid: [], roots: ['spect, spic'], usages: [], forms: [], kk: 'ˋspɛkˏtetɚ' },
 { word: 'spectrum', meaning: '光譜、範圍', pos: 'n.', sentences: [
     {en: 'Supporters of this new party cover the full spectrum of social classes.', zh: '這個新政黨的支持者涵蓋了社會各個階層。'},
     {en: 'The debate covered a wide spectrum of opinions.', zh: '這場辯論涵蓋了廣泛的意見。'}
@@ -3068,22 +3064,22 @@ const words = [
   ], avoid: [], roots: ['ord, orn'], usages: [], forms: [], kk: 'koˋɔrdənɪts' },
 { word: 'revive', meaning: '復活、振興', pos: 'v.', sentences: [
     {en: 'A cup of hot tea helped revive the exhausted hikers.', zh: '一杯熱茶讓疲憊的登山者恢復了精神。'}
-  ], avoid: [], roots: ['vit (viv)'], usages: [], forms: [], kk: 'rɪˋvaɪv' },
+  ], avoid: [], roots: ['vi'], usages: [], forms: [], kk: 'rɪˋvaɪv' },
 { word: 'convivial', meaning: '歡樂的、宴飲的', pos: 'adj.', sentences: [
     {en: 'The dinner party had a warm and convivial atmosphere.', zh: '這場晚宴充滿溫馨歡樂的氣氛。'}
-  ], avoid: [], roots: ['vit (viv)'], usages: [], forms: [], kk: 'kənˋvɪvɪəl' },
+  ], avoid: [], roots: ['vi'], usages: [], forms: [], kk: 'kənˋvɪvɪəl' },
 { word: 'viable', meaning: '可以存活的、可行的', pos: 'adj.', sentences: [
     {en: 'The business plan is viable only if sales double next year.', zh: '這份商業計畫只有在明年銷售額翻倍的情況下才可行。'}
-  ], avoid: [], roots: ['vit (viv)'], usages: [], forms: [], kk: 'ˋvaɪəb!' },
+  ], avoid: [], roots: ['vi'], usages: [], forms: [], kk: 'ˋvaɪəb!' },
 { word: 'vivid', meaning: '鮮明的、生動的', pos: 'adj.', sentences: [
     {en: 'She has vivid memories of her childhood summers at the beach.', zh: '她對童年時在海邊度過的夏天有鮮明的記憶。'}
-  ], avoid: [], roots: ['vit (viv)'], usages: [], forms: [], kk: 'ˋvɪvɪd' },
+  ], avoid: [], roots: ['vi'], usages: [], forms: [], kk: 'ˋvɪvɪd' },
 { word: 'vital', meaning: '維持生命必需的、生氣勃勃的、極其重要的', pos: 'adj.', sentences: [
     {en: 'Clean water is vital to the health of any community.', zh: '乾淨的水對任何社區的健康都極為重要。'}
-  ], avoid: [], roots: ['vit (viv)'], usages: [], forms: [], kk: 'ˋvaɪtḷ' },
+  ], avoid: [], roots: ['vi'], usages: [], forms: [], kk: 'ˋvaɪtḷ' },
 { word: 'vitality', meaning: '生命力、活力', pos: 'n.', sentences: [
     {en: 'The young village is full of vitality and energy.', zh: '這個年輕的村莊充滿活力與生氣。'}
-  ], avoid: [], roots: ['vit (viv)'], usages: [], forms: [], kk: 'vaɪˋtælətɪ' },
+  ], avoid: [], roots: ['vi'], usages: [], forms: [], kk: 'vaɪˋtælətɪ' },
 { word: 'symbiosis', meaning: '共生關係', pos: 'n.', sentences: [
     {en: 'Bees and flowering plants live in a relationship of symbiosis.', zh: '蜜蜂與開花植物之間存在共生關係。'}
   ], avoid: [], roots: ['bio'], usages: [], forms: [], kk: '͵sɪmbaɪˋosɪs' },
@@ -3144,9 +3140,6 @@ const words = [
 { word: 'juxtapose', meaning: '並列、對照', pos: 'v.', sentences: [
     {en: 'The exhibition juxtaposes ancient pottery with modern ceramics.', zh: '這場展覽將古代陶器與現代陶瓷並列展出。'}
   ], avoid: [], roots: ['pos, posit'], usages: [], forms: [], kk: 'ˋdʒʌkstə͵poz' },
-{ word: 'pose', meaning: '提出、造成、擺姿勢；姿勢', pos: 'v., n.', sentences: [
-    {en: 'The new law poses serious questions for small businesses.', zh: '這項新法對小型企業提出了嚴重的問題。'}
-  ], avoid: [], roots: ['pos, posit'], usages: [], forms: [], kk: 'poz' },
 { word: 'posture', meaning: '姿態；擺姿態', pos: 'n., v.', sentences: [
     {en: 'Good posture helps prevent back pain when sitting for long hours.', zh: '良好的姿勢有助於預防長時間坐著造成的背痛。'}
   ], avoid: [], roots: ['pos, posit'], usages: [], forms: [], kk: 'ˋpɑstʃɚ' },
@@ -3219,9 +3212,6 @@ const words = [
 { word: 'gesture', meaning: '姿勢、表態；打手勢', pos: 'n., v.', sentences: [
     {en: 'The leader made a gesture of goodwill by releasing the prisoners.', zh: '領袖釋放囚犯，表達善意的姿態。'}
   ], avoid: [], roots: ['gest'], usages: [], forms: [], kk: 'ˋdʒɛstʃɚ' },
-{ word: 'congestion', meaning: '阻塞、鼻塞', pos: 'n.', sentences: [
-    {en: 'Heavy congestion on the highway delayed our arrival by an hour.', zh: '高速公路嚴重塞車，讓我們延遲了一個小時才到。'}
-  ], avoid: [], roots: ['gest'], usages: [], forms: [], kk: 'kənˋdʒɛstʃən' },
 { word: 'digest', meaning: '消化；文摘', pos: 'v., n.', sentences: [
     {en: 'The monthly digest summarizes the most important news in the field.', zh: '每月文摘整理了該領域最重要的新聞。'}
   ], avoid: [], roots: ['gest'], usages: [], forms: [], kk: 'daɪˋdʒɛst (v.) / ˋdaɪdʒɛst (n.)' },
@@ -3252,7 +3242,7 @@ const ROOTS={
   'ced, cess': 'go',
   'cern, crit, cre': '篩選、檢查',
   'charis': '魅力',
-  'civil': '公民的'
+  'civil': '公民的',
   'cliv': '斜坡、傾斜',
   'clud, clus, claus': 'close',  
   'cogni, gnos, gno': 'know',
@@ -3292,7 +3282,7 @@ const ROOTS={
   'lex, legis':'law',
   'liber': '自由',
   'luc, lumin': '光',
-  'lud,lus': '玩、演奏',
+  'lud, lus': '玩、演奏',
   'lysis': '鬆懈',
   'mal': 'bad',
   'mand, mend': '要求、命令',
@@ -3376,7 +3366,7 @@ const ROOTS={
   'voc': '聲音',
   'volv, volu': '滾',
   'war': '小心、注意',
-  'ward': '方向',
+  'ward': '方向'
 };
 /* 字根字首：單字資料用 roots: ['turb'] 對應上方 ROOTS；多例句：sentences: [{en:'...', zh:'...'}]，只有一句可維持 sentence／translation */
 function getRoots(w){return Array.isArray(w?.roots)?w.roots.map(String):[]}
