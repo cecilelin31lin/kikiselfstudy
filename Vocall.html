@@ -438,6 +438,36 @@ h1::after{
 .daily-tag.fail{background:rgba(232,130,140,.18);color:#E8828C}
 .daily-tag.todo{background:#eceef2;color:#7a8294}
 .daily-tag.plan{background:rgba(var(--theme-rgb),.25);color:#2B3A55}
+.study-tools{margin:4px 0 8px;gap:8px}
+.flash-overlay{position:fixed;inset:0;z-index:1000;background:rgba(43,58,85,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.flash-box{width:min(640px,100%);max-height:92vh;display:flex;flex-direction:column;background:#fff;border-radius:18px;padding:16px;box-shadow:0 12px 40px rgba(43,58,85,.25)}
+.flash-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:13px;color:#657086}
+.flash-card{flex:1;overflow:auto;min-height:220px;border:2px solid var(--theme-main);border-radius:14px;padding:18px;display:flex;flex-direction:column;justify-content:center}
+.flash-card.back{justify-content:flex-start}
+.flash-word{font-size:34px;font-weight:700;text-align:center;font-family:Georgia,'Times New Roman',serif;color:#2B3A55}
+.flash-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.flash-btns button{flex:1;min-width:96px}
+.flash-sum{text-align:center;font-size:16px;line-height:2}
+#printArea{display:none}
+@media print{
+  body.printing>*:not(#printArea){display:none!important}
+  body.printing{background:#fff!important}
+  body.printing #printArea{display:block;color:#000;font-size:12pt;line-height:1.55}
+  #printArea h1{font-size:20pt;margin:0 0 4px}
+  #printArea .ex-date{font-size:10pt;color:#444;margin-bottom:12px}
+  #printArea h2{font-size:14pt;margin:18px 0 8px;border-bottom:1px solid #999;padding-bottom:3px}
+  #printArea .ex-card{border:1px solid #bbb;border-radius:6px;padding:7px 10px;margin-bottom:7px;break-inside:avoid}
+  #printArea .ex-head{font-weight:700}
+  #printArea .ex-kk{font-weight:400;margin-left:6px}
+  #printArea .ex-roots{font-size:10.5pt;color:#333}
+  #printArea .ex-zh{color:#444}
+  #printArea .ex-usage{font-size:10.5pt;margin-top:3px;border-top:1px dashed #bbb;padding-top:3px}
+  #printArea .ex-q{margin-bottom:9px;break-inside:avoid}
+  #printArea .ex-opt{display:inline-block;white-space:nowrap;margin-right:22px}
+  #printArea .ex-answers{break-before:page}
+  #printArea .ex-ans{columns:3;column-gap:24px}
+  #printArea .ex-ans div{break-inside:avoid}
+}
 .all-words-count{margin:6px 0 10px;font-size:14px;font-weight:700;color:#657086}
 /* 挑單字 */
 #s7question{font-size:18px;font-weight:500;line-height:1.7}
@@ -547,6 +577,7 @@ h1::after{
     <div class="az-row" id="allWordsFilterRow"></div>
     <div class="az-row hidden" id="allWordsSubRow"></div>
     <div id="dailyCalendar" class="daily-cal hidden"></div>
+    <div id="studyToolsRow" class="btn-row study-tools hidden"><button class="secondary" onclick="exportExam()">📝 匯出考卷</button><button class="secondary" onclick="startFlash()">🃏 複習卡</button></div>
     <div id="allWordsCount" class="all-words-count"></div>
     <div id="allWordsContent"></div>
   </div>
@@ -3657,12 +3688,12 @@ function showReviewQuote(){const el=document.getElementById('reviewQuote');if(el
 showRandomQuote();
 
 const PLAYERS=[
-  {id:'LKF',name:'西',icon:'🐶',password:'',active:1,showKK:true,daily:true,defaults:{stages:[1,3,4,5,6,8],mode:'random',count:5,memorySeconds:1.0,fewFirst:false,dailyCount:5,dailyStages:[8],zhBubbles:false}},
+  {id:'LKF',name:'西',icon:'🐶',password:'',active:1,showKK:true,daily:true,studyTools:true,defaults:{stages:[1,3,5,6,7,8],mode:'random',count:5,memorySeconds:1.0,fewFirst:false,dailyCount:5,dailyStages:[8],zhBubbles:false}},
   {id:'YSH',name:'楊',icon:'🐱',password:'',active:1,defaults:{stages:[1,3,5,6],mode:'random',count:5,memorySeconds:1.5,fewFirst:true,zhBubbles:true}},
   {id:'CTY',name:'張',icon:'🐶',password:'1234',active:0,defaults:{stages:[1,3,4,5,6],mode:'random',count:5,memorySeconds:1.5}},
   {id:'ZYZ',name:'朱',icon:'🦄',password:'1234',active:0,defaults:{stages:[1,2,3,4,5,6],mode:'random',count:5,memorySeconds:1.5}}
 ];
-/* id是系統標記人的，不要改，改了資料不會同步。name可改顯示名字。password留空字串表示個人紀錄不需密碼。showKK:true表示在單字總覽和解析顯示KK音標（不寫就不顯示）。daily:true表示有「每日挑戰」（記憶曲線複習，不寫就沒有），defaults裡的dailyCount是每日挑戰一次練幾個（不寫就是5）、dailyStages是每日挑戰預設玩的關卡（不寫就是[7,8]）、zhBubbles是戳泡泡一開始要不要顯示中文泡泡（true顯示、false先只看英文，不寫就是顯示）。defaults可設定每位玩家預設遊戲：stages關卡（用內部代號，不是畫面上的第幾關：1選中文、2找單字、3選英文、4拼單字、5挑句子、6字句配、7挑單字、8戳泡泡）、mode可用random（新學）或weak（學過）、count單字數、memorySeconds拼單字關的單字顯示秒數、fewFirst是否預設勾選「練習次數少的優先」（true勾、false不勾，用在學過／星號／標記／醫學）。*/
+/* id是系統標記人的，不要改，改了資料不會同步。name可改顯示名字。password留空字串表示個人紀錄不需密碼。showKK:true表示在單字總覽和解析顯示KK音標（不寫就不顯示）。studyTools:true表示單字總覽有「📝 匯出考卷」「🃏 複習卡」（不寫就沒有）。daily:true表示有「每日挑戰」（記憶曲線複習，不寫就沒有），defaults裡的dailyCount是每日挑戰一次練幾個（不寫就是5）、dailyStages是每日挑戰預設玩的關卡（不寫就是[7,8]）、zhBubbles是戳泡泡一開始要不要顯示中文泡泡（true顯示、false先只看英文，不寫就是顯示）。defaults可設定每位玩家預設遊戲：stages關卡（用內部代號，不是畫面上的第幾關：1選中文、2找單字、3選英文、4拼單字、5挑句子、6字句配、7挑單字、8戳泡泡）、mode可用random（新學）或weak（學過）、count單字數、memorySeconds拼單字關的單字顯示秒數、fewFirst是否預設勾選「練習次數少的優先」（true勾、false不勾，用在學過／星號／標記／醫學）。*/
 let currentPlayer=null,cloudStats={},sessionWordStats={},sessionStageResult={},manualFilterLetter='',randomWordCount=Math.min(5,words.length),practiceWrongMode=false,lastSessionWrongWords=new Set(),sessionHistory=[];
 const stageNames={1:'選中文',2:'找單字',3:'選英文',4:'拼單字',5:'挑句子',6:'字句配',7:'挑單字',8:'戳泡泡'};
 // 畫面上的關卡編號（內部代號 → 顯示第幾關）：選中文1、選英文2、挑句子3、挑單字4、字句配5、拼單字6、找單字7、戳泡泡8
@@ -3721,6 +3752,7 @@ function showAllWordsScreen(){
   renderAllWordsProgress();
   renderAllWordsFilterRow();
   renderAllWordsContent();
+  document.getElementById('studyToolsRow').classList.toggle('hidden',!playerHasStudyTools());
   document.getElementById('startScreen').classList.add('hidden');
   document.getElementById('allWordsScreen').classList.remove('hidden');
   window.scrollTo({top:0,behavior:'smooth'});
@@ -3758,6 +3790,89 @@ function renderAllWordsFilterRow(){
   }
   sub.classList.toggle('hidden',!sub.children.length);
 }
+/* ===== 單字總覽：📝 匯出考卷、🃏 複習卡（PLAYERS 設 studyTools:true 的玩家才有） ===== */
+let allWordsCurrent=[];
+function playerHasStudyTools(){const pl=PLAYERS.find(p=>p.id===currentPlayer);return !!(pl&&pl.studyTools)}
+function escHTML(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+// 問要幾個字：預設全部；少於全部時隨機抽
+function pickStudyWords(label){
+  const list=[...new Map(allWordsCurrent.map(w=>[w.word,w])).values()];
+  if(!list.length){alert('目前沒有符合的單字');return null}
+  const v=prompt(`${label}：目前共 ${list.length} 個字，要幾個？（直接按確定＝全部，少於全部會隨機抽）`,String(list.length));
+  if(v===null)return null;
+  let n=Math.round(Number(v));if(!Number.isFinite(n)||n<=0||n>list.length)n=list.length;
+  return n<list.length?shuffle([...list]).slice(0,n):list;
+}
+function studyCardBody(w){const kk=w.kk?`<span class="kk">[${escHTML(w.kk)}]</span>`:'';return `<div class="review-word-meaning">${escHTML(w.word)}（${escHTML(w.pos||'')}） ${escHTML(w.meaning)}${kk}</div>${rootTagsHTML(w)}${sentencesHTML(w)}${usagesHTML(w)}`}
+// 例句挖空：先找原形，再找 forms，最後用字首比對；回傳挖空句和實際挖掉的字
+function examBlank(en,w){
+  let m=en.match(new RegExp('\\b'+escReg(w.word.trim()).replace(/\s+/g,'\\s+')+'\\b','i'));
+  if(!m)m=matchForms(en,w.forms);
+  if(!m){const first=w.word.split(/\s+/)[0],stem=first.slice(0,Math.max(3,first.length-2));m=en.match(new RegExp('\\b'+escReg(stem)+'[a-zA-Z]*\\b','i'))}
+  return m?{text:en.replace(m[0],'________'),ans:m[0]}:null;
+}
+// 選擇題干擾選項：從學過的字挑，避開 avoid、彼此也不衝突、中文不重複；不夠才用其他字補
+function examDistractors(w){
+  const ok=x=>x.word!==w.word&&!conflicts(w.word,x.word)&&x.meaning!==w.meaning;
+  const learned=shuffle(eligibleWords().filter(x=>isLearnedWord(x)&&ok(x)));
+  const others=shuffle(words.filter(x=>ok(x)&&!learned.includes(x)));
+  const out=[];for(const x of [...learned,...others]){if(out.length>=3)break;if(!out.some(y=>conflicts(x.word,y.word)||y.meaning===x.meaning))out.push(x)}
+  return out;
+}
+function shuffledDifferent(list,avoidOrder){let r=shuffle([...list]);for(let i=0;i<20&&list.length>1&&r.every((x,k)=>x===avoidOrder[k]);i++)r=shuffle([...list]);return r}
+function exportExam(){
+  const list=pickStudyWords('📝 匯出考卷');if(!list)return;
+  const L='abcd';
+  const part2=shuffledDifferent(list,list).map(w=>{const opts=shuffle([w,...examDistractors(w)]);return {w,opts,ans:L[opts.indexOf(w)]}});
+  const part3=shuffledDifferent(list,part2.map(q=>q.w)).map(w=>{const ss=shuffle(getSentences(w).filter(x=>x.en));let b=null;for(const x of ss){b=examBlank(x.en,w);if(b)break}if(!b)b={text:(ss[0]?ss[0].en:'')+'（＿＿＿＿＿＿＿＿）',ans:w.word};return {w,...b}});
+  const d=new Date(),date=`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`;
+  let h=`<h1>單字複習</h1><div class="ex-date">${date}　共 ${list.length} 個字</div>`;
+  h+='<h2>一、單字卡</h2>';
+  list.forEach((w,i)=>{
+    const roots=getRoots(w).map(rootLabel).join('　');
+    const usages=(w.usages||[]).map(String).filter(x=>x.trim());
+    h+=`<div class="ex-card"><div class="ex-head">${i+1}. ${escHTML(w.word)}（${escHTML(w.pos||'')}） ${escHTML(w.meaning)}${w.kk?`<span class="ex-kk">[${escHTML(w.kk)}]</span>`:''}</div>${roots?`<div class="ex-roots">${escHTML(roots)}</div>`:''}${getSentences(w).filter(x=>x.en).map(x=>`<div>${escHTML(x.en)}</div><div class="ex-zh">${escHTML(x.zh)}</div>`).join('')}${usages.length?`<div class="ex-usage">${usages.map(escHTML).join('<br>')}</div>`:''}</div>`;
+  });
+  h+='<h2>二、選擇題</h2>';
+  part2.forEach((q,i)=>{h+=`<div class="ex-q">${i+1}. ${escHTML(q.w.word)}<br>${q.opts.map((o,k)=>`<span class="ex-opt">(${L[k]}) ${escHTML(o.meaning)}</span>`).join('')}</div>`});
+  h+='<h2>三、句子填空</h2>';
+  part3.forEach((q,i)=>{h+=`<div class="ex-q">${i+1}. ${escHTML(q.text)}</div>`});
+  h+=`<div class="ex-answers"><h2>答案</h2><h3>二、選擇題</h3><div class="ex-ans">${part2.map((q,i)=>`<div>${i+1}. (${q.ans})</div>`).join('')}</div><h3>三、句子填空</h3><div class="ex-ans">${part3.map((q,i)=>`<div>${i+1}. ${escHTML(q.ans)}${q.ans.toLowerCase()!==q.w.word.toLowerCase()?`（${escHTML(q.w.word)}）`:''}</div>`).join('')}</div></div>`;
+  const area=document.getElementById('printArea');area.innerHTML=h;
+  document.body.classList.add('printing');
+  const done=()=>{document.body.classList.remove('printing');window.removeEventListener('afterprint',done)};
+  window.addEventListener('afterprint',done);
+  setTimeout(()=>window.print(),50);
+}
+/* 🃏 複習卡：正面只有英文，翻面看完整資訊；「我認得他」「想不起來」的卡放回最後面，直到「想出來了」；統計看每張卡第一次的評分 */
+let flashQueue=[],flashFirst={},flashTotal=0,flashCur=null;
+function startFlash(){
+  const list=pickStudyWords('🃏 複習卡');if(!list)return;
+  flashQueue=shuffle([...list]);flashFirst={};flashTotal=flashQueue.length;flashCur=null;
+  document.getElementById('flashOverlay').classList.remove('hidden');
+  flashNext();
+}
+function flashSetProgress(){const got=Object.keys(flashFirst).length,left=flashQueue.length+(flashCur?1:0);document.getElementById('flashProgress').textContent=`第 ${Math.min(got+1,flashTotal)} / ${flashTotal} 張　待複習 ${left} 張`}
+function flashNext(){
+  const card=document.getElementById('flashCard'),btns=document.getElementById('flashBtns');
+  if(!flashQueue.length){flashCur=null;flashSummary();return}
+  flashCur=flashQueue.shift();flashSetProgress();
+  card.className='flash-card';card.innerHTML=`<div class="flash-word">${escHTML(flashCur.word)}</div>`;
+  btns.innerHTML='<button class="primary" onclick="flashFlip()">翻面</button>';
+}
+function flashFlip(){
+  const card=document.getElementById('flashCard');card.className='flash-card back';card.innerHTML=studyCardBody(flashCur);card.scrollTop=0;
+  document.getElementById('flashBtns').innerHTML='<button class="primary" onclick="flashRate(\'got\')">想出來了</button><button class="secondary" onclick="flashRate(\'know\')">我認得他</button><button class="secondary" onclick="flashRate(\'miss\')">想不起來</button>';
+}
+function flashRate(r){if(!flashCur)return;if(!(flashCur.word in flashFirst))flashFirst[flashCur.word]=r;if(r!=='got')flashQueue.push(flashCur);flashCur=null;flashNext()}
+function flashSummary(){
+  const c={got:0,know:0,miss:0};Object.values(flashFirst).forEach(r=>c[r]++);
+  document.getElementById('flashProgress').textContent=`共 ${flashTotal} 張`;
+  const card=document.getElementById('flashCard');card.className='flash-card';
+  card.innerHTML=`<div class="flash-sum">🎉 這一輪複習完了<br>想出來了 ${c.got}｜我認得他 ${c.know}｜想不起來 ${c.miss}</div>`;
+  document.getElementById('flashBtns').innerHTML='<button class="primary" onclick="closeFlash()">關閉</button>';
+}
+function closeFlash(){document.getElementById('flashOverlay').classList.add('hidden');flashQueue=[];flashCur=null}
 function allWordsCard(w){
   const isLearned=cloudStats[w.word]&&Number(cloudStats[w.word].practice||0)>0;
   const item=document.createElement('div');
@@ -3806,6 +3921,7 @@ function renderAllWordsContent(){
     dl.sort((a,b)=>order[entries.get(a.word)]-order[entries.get(b.word)]||a.word.localeCompare(b.word,'en',{sensitivity:'base'}));
     const [, mm, dd]=calSelected.split('-').map(Number);
     document.getElementById('allWordsCount').textContent=`${mm}/${dd}　共 ${dl.length} 個字`;
+    allWordsCurrent=dl;
     content.innerHTML='';
     if(!dl.length){content.innerHTML='<div class="history-empty">這天沒有挑戰的單字</div>';return}
     dl.forEach(w=>{const card=allWordsCard(w),st=entries.get(w.word),t=document.createElement('span');t.className='daily-tag '+st;t.textContent=DAILY_TAG[st];card.querySelector('.review-word-meaning').appendChild(t);content.appendChild(card)});
@@ -3823,6 +3939,7 @@ function renderAllWordsContent(){
   const q=(document.getElementById('allWordsSearch')?.value||'').trim().toLowerCase();
   if(q)list=list.filter(w=>(w.word+' '+w.meaning+' '+(w.pos||'')).toLowerCase().includes(q));
   list.sort((a,b)=>a.word.localeCompare(b.word,'en',{sensitivity:'base'}));
+  allWordsCurrent=list;
   content.innerHTML='';
   document.getElementById('allWordsCount').textContent=`共 ${list.length} 個字`;
   if(!list.length){content.innerHTML='<div class="history-empty">目前沒有符合的單字</div>';return}
@@ -4181,4 +4298,6 @@ document.addEventListener('keydown',e=>{
   else if(currentStage===7)document.getElementById('s7submitBtn').click();
 });
 </script>
+<div id="flashOverlay" class="flash-overlay hidden"><div class="flash-box"><div class="flash-top"><span id="flashProgress"></span><button class="secondary" onclick="closeFlash()">✕ 結束</button></div><div class="flash-card" id="flashCard"></div><div class="flash-btns" id="flashBtns"></div></div></div>
+<div id="printArea"></div>
 </body></html>
