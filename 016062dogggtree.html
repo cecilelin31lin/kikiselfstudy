@@ -1313,6 +1313,9 @@
         <tbody id="logTbody"></tbody>
       </table>
 
+      <button class="ctrl-pill ghost" id="forceSyncBtn" type="button" style="margin-top:16px;width:100%;">☁️ 強制抓回雲端資料</button>
+      <p style="margin:4px 0 0;font-size:10.5px;color:var(--muted);font-weight:700;text-align:center;">會直接用雲端的資料蓋掉這台裝置目前的本機資料，按下去要再按一次確認。</p>
+
       <button class="ctrl-pill ghost" id="toggleImportBtn" type="button" style="margin-top:16px;width:100%;">🛠 匯入備份資料</button>
       <div id="importBox" style="display:none;margin-top:10px;">
         <p style="margin:0 0 8px;font-size:11px;color:var(--muted);font-weight:700;">把備份內容整段貼到下面，再按「確定匯入」。</p>
@@ -2440,6 +2443,8 @@
     let state = loadState();
     let intervalId = null;
     let pushTimer = null;
+    let forceSyncArmed = false;
+    let forceSyncArmTimer = null;
 
     function loadState() {
       try {
@@ -2493,6 +2498,37 @@
         }
       } catch (err) {
         setCloudStatus("離線");
+      }
+    }
+
+    // 強制抓回雲端資料：不看時間戳記，無條件用雲端的資料蓋掉本機（給本機資料變空白、syncPull 救不回來時手動用）
+    async function forceSyncPull() {
+      if (!CLOUD_URL) { showToast("尚未設定雲端同步"); return; }
+      try {
+        setCloudStatus("強制抓取中…");
+        const res = await fetch(`${CLOUD_URL}?secret=${encodeURIComponent(CLOUD_SECRET)}&_=${Date.now()}`);
+        const data = await res.json();
+        if (data && data.state) {
+          const remote = { ...defaultState(), ...data.state, days: { ...(data.state.days || {}) } };
+          const t = todayStr();
+          if (!remote.days[t]) remote.days[t] = emptyDay();
+          const unlockedIds = PETS.slice(0, Math.min(PETS.length, remote.unlockedPets)).map(p => p.id);
+          if (!unlockedIds.includes(remote.selectedPetId)) {
+            remote.selectedPetId = unlockedIds[unlockedIds.length - 1] || "poodle";
+          }
+          state = remote;
+          saveState(false);
+          closeAllSheets();
+          render();
+          setCloudStatus("已強制同步");
+          showToast("已強制抓回雲端資料！");
+        } else {
+          setCloudStatus("尚無雲端資料");
+          showToast("雲端目前沒有資料可以抓");
+        }
+      } catch (err) {
+        setCloudStatus("離線");
+        showToast("抓取失敗，請檢查網路連線");
       }
     }
 
@@ -3518,6 +3554,17 @@
         addMemo();
       } else if (t.id === "addManualStudyBtn") {
         addManualStudyMinutes();
+      } else if (t.id === "forceSyncBtn") {
+        if (!forceSyncArmed) {
+          forceSyncArmed = true;
+          showToast("再按一次確定：會蓋掉本機目前的資料！");
+          clearTimeout(forceSyncArmTimer);
+          forceSyncArmTimer = setTimeout(() => { forceSyncArmed = false; }, 5000);
+        } else {
+          forceSyncArmed = false;
+          clearTimeout(forceSyncArmTimer);
+          forceSyncPull();
+        }
       } else if (t.id === "toggleImportBtn") {
         const box = document.getElementById("importBox");
         box.style.display = box.style.display === "none" ? "block" : "none";
