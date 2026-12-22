@@ -161,8 +161,7 @@ a.secondary{text-decoration:none;display:inline-block}
 .link-add input{flex:1;min-width:120px;padding:6px 8px;border:1px solid #ddd;border-radius:6px;font-size:13px;font-family:inherit}
 .note-box{width:100%;min-height:64px;padding:10px;border:1px solid #ddd;border-radius:8px;font-size:14px;font-family:inherit;resize:vertical}
 .note-saved{font-size:12px;color:var(--ok);height:16px}
-/* 🃏 分類學卡片 */
-.cards-entry{display:flex;justify-content:space-between;align-items:center;gap:10px}
+/* 生物卡片 */
 .cl-row{border-top:.5px solid #e4e4e4;padding:10px 0}
 .cl-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .cl-n{color:#888;min-width:2.2em}
@@ -181,6 +180,15 @@ a.secondary{text-decoration:none;display:inline-block}
 .flash-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 .flash-btns button{flex:1;min-width:96px}
 .flash-sum{text-align:center;font-size:16px;line-height:2}
+.card-tags{font-size:12px;color:#8a93a6;letter-spacing:.3px}
+.flash-card .card-tags{text-align:center;margin-bottom:6px}
+.cl-row .card-tags{margin-left:2.6em}
+.clink-box{margin:6px 0 8px;font-size:13px}
+.clink-list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;align-items:center}
+.clink{display:inline-flex;align-items:center;gap:4px;background:var(--theme-soft);border:1px solid var(--theme-main);border-radius:999px;padding:3px 4px 3px 10px}
+.clink button{border:none;background:none;cursor:pointer;color:#888;font-size:13px;padding:0 4px}
+.clink-add{display:flex;gap:6px}
+.clink-add input{flex:1;padding:6px 10px;border:1px solid #ddd;border-radius:8px;font-size:13px}
 .tag-editor{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
 .batch-bar{margin:8px 0}
 .batch-panel{position:sticky;bottom:0;z-index:20;background:var(--card,#fff);border:1px solid #ddd;border-radius:10px;padding:10px;margin:8px 0;box-shadow:0 -2px 8px rgba(0,0,0,.08)}
@@ -267,8 +275,6 @@ details.qcard[open]>summary{border-bottom:.5px solid #eee}
   <h1>後醫生生物化題庫</h1>
   <div class="daily-quote" id="dailyQuote"></div>
   <div class="subject-grid" id="subjectGrid"></div>
-  <div class="card cards-entry" style="margin-top:16px"><div><strong>🃏 分類學卡片</strong><div class="home-n" id="homeCardN"></div></div>
-    <button class="primary" onclick="openCards()">開始看卡片</button></div>
   <div class="card" style="margin-top:16px">
     <input class="search-input" id="homeSearch" placeholder="搜尋" autocomplete="off">
     <div class="list-count" id="homeCount"></div>
@@ -491,11 +497,12 @@ details.qcard[open]>summary{border-bottom:.5px solid #eee}
   </div>
 </section>
 
-<!-- ===== 🃏 分類學卡片 ===== -->
+<!-- ===== 生物卡片 ===== -->
 <section id="pageCards" class="hidden">
   <div class="top-bar"><button class="secondary small" onclick="goHome()">← 首頁</button></div>
-  <h1>🃏 分類學卡片</h1>
+  <h1>生物卡片</h1>
   <div class="card">
+    <input type="search" id="cardSearch" placeholder="搜尋英文、中文或備註" style="width:100%;padding:10px 12px;border:1px solid #ddd;border-radius:8px;font-size:14px;margin-bottom:12px">
     <div class="avail" style="margin-bottom:6px">章節</div>
     <div class="chip-row" id="cardChRow" style="margin-bottom:10px"></div>
     <div class="avail" style="margin-bottom:6px">類別</div>
@@ -515,6 +522,7 @@ details.qcard[open]>summary{border-bottom:.5px solid #eee}
     </div>
   </div>
   <div id="cardList"></div>
+  <datalist id="cardAllList"></datalist>
 </section>
 <div id="cardFlash" class="flash-overlay hidden"><div class="flash-box">
   <div class="flash-top"><span id="cfProgress"></span><button class="secondary small" onclick="cardCloseFlash()">✕ 關閉</button></div>
@@ -8657,8 +8665,8 @@ function renderHome() {
         <button class="hbtn hb2" onclick="openSubject('${name}')">📝 練習</button>
         <button class="hbtn hb3" onclick="openRecordFor('${name}')">📋 紀錄</button>
       </div></div>`;
-  }).join('');
-  const hc = document.getElementById('homeCardN'); if (hc) hc.textContent = flashcards.length + ' 張';
+  }).join('') + `<div class="home-col"><strong>生物卡片</strong><div class="home-n">${flashcards.length} 張</div>
+      <div class="btn-col"><button class="hbtn hb1" onclick="openCards()">🃏 卡片</button></div></div>`;
 }
 function goHome() { renderHome(); show('pageHome'); }
 function openStudy(name) { setSubject(name); openOverview(); }
@@ -9727,7 +9735,7 @@ function openRecord() {
   show('pageRecord');
 }
 
-/* ===== 🃏 分類學卡片資料 ===== */
+/* ===== 生物卡片資料 ===== */
 const flashcards = [
   { id: "fc-27-001", front: "Bacillus", back: "芽孢桿菌屬", tags: ["ch27", "bacteria"] },
   { id: "fc-27-002", front: "Bacillus anthracis", back: "炭疽桿菌", tags: ["ch27", "bacteria"] },
@@ -9835,9 +9843,9 @@ const flashcards = [
 ];
 
 /* ============================================================
-   🃏 分類學卡片（不算考試、不存練習紀錄；⭐🔖🧩 與備註存雲端）
+   生物卡片（不算考試、不存練習紀錄；⭐🔖🧩 與備註存雲端）
    ============================================================ */
-const CARD_SUBJECT = '分類學卡片';
+const CARD_SUBJECT = '生物卡片';
 const CMAP = {};
 flashcards.forEach(c => { CMAP[c.id] = c; });
 const cardChTags = () => [...new Set(flashcards.flatMap(c => c.tags.filter(t => /^ch\d+$/.test(t))))].sort((a, b) => parseInt(a.slice(2)) - parseInt(b.slice(2)));
@@ -9850,6 +9858,7 @@ function openCards() {
   document.getElementById('cardGrpRow').innerHTML = cardGrpTags().map(t => chip('cf-grp', t)).join('');
   document.getElementById('cardFlagRow').innerHTML = CARD_FLAGS.map(([f, l]) => `<label class="chip"><input type="checkbox" class="cf-flag" value="${f}">${l}</label>`).join('');
   document.getElementById('cardList').innerHTML = '';
+  document.getElementById('cardAllList').innerHTML = flashcards.map(c => `<option value="${esc(c.front)}">${esc(c.back)}</option>`).join('');
   updateCardCount();
   show('pageCards');
 }
@@ -9857,7 +9866,9 @@ function openCards() {
 function cardFiltered() {
   const val = cls => [...document.querySelectorAll('.' + cls + ':checked')].map(i => i.value);
   const ch = val('cf-ch'), grp = val('cf-grp'), fl = val('cf-flag');
+  const kw = (document.getElementById('cardSearch').value || '').trim().toLowerCase();
   return flashcards.filter(c =>
+    (!kw || (c.front + ' ' + c.back + ' ' + (st(c.id).note || '')).toLowerCase().includes(kw)) &&
     (!ch.length || ch.some(t => c.tags.includes(t))) &&
     (!grp.length || grp.some(t => c.tags.includes(t))) &&
     (!fl.length || fl.some(f => st(c.id)[f])));
@@ -9885,6 +9896,34 @@ function cardFlagBtns(id) {
 function cardNoteBox(id) {
   return `<textarea class="note-box" data-cnote="${id}" placeholder="備註">${esc(st(id).note || '')}</textarea><div class="note-saved" data-cnote-saved="${id}"></div>`;
 }
+function cardTagsHtml(c) { return `<div class="card-tags">${c.tags.map(esc).join(' · ')}</div>`; }
+/* 易混淆卡片：存在雲端 links 欄位（卡片 id 清單），雙向連結 */
+function cardLinksOf(id) { const l = st(id).links; return Array.isArray(l) ? l.filter(x => typeof x === 'string' && CMAP[x] && x !== id) : []; }
+function cardLinksInner(id) {
+  const chips = cardLinksOf(id).map(x => `<span class="clink">${esc(CMAP[x].front)}（${esc(CMAP[x].back)}）<button data-clink-del="${x}" data-clink-id="${id}" title="移除連結">✕</button></span>`).join('');
+  return `<div class="clink-list"><span class="avail">易混淆：</span>${chips || '<span class="avail">（還沒有）</span>'}</div>
+    <div class="clink-add"><input list="cardAllList" data-clink-input="${id}" placeholder="輸入英文或中文，選一張卡連結"><button class="secondary small" data-clink-add="${id}">連結</button></div>`;
+}
+function cardLinksBox(id) { return `<div class="clink-box" data-clinks="${id}">${cardLinksInner(id)}</div>`; }
+function cardRefreshLinks(ids) { ids.forEach(id => document.querySelectorAll('[data-clinks]').forEach(b => { if (b.dataset.clinks === id) b.innerHTML = cardLinksInner(id); })); }
+function cardSaveLinks(id, list) {
+  data.stats[id] = Object.assign({}, data.stats[id] || {}, { links: list });
+  cloudPost({ action: 'setFlag', player: currentPlayer, id, subject: CARD_SUBJECT, field: 'links', value: JSON.stringify(list) });
+}
+function cardAddLink(id, input) {
+  const v = (input.value || '').trim(); if (!v) return;
+  const t = flashcards.find(c => c.front === v) || flashcards.find(c => c.back === v) || flashcards.find(c => c.front.toLowerCase() === v.toLowerCase());
+  if (!t) { alert('找不到這張卡片，請從下拉清單選'); return; }
+  if (t.id === id) { alert('不能連結自己'); return; }
+  if (!cardLinksOf(id).includes(t.id)) cardSaveLinks(id, cardLinksOf(id).concat([t.id]));
+  if (!cardLinksOf(t.id).includes(id)) cardSaveLinks(t.id, cardLinksOf(t.id).concat([id]));
+  cardRefreshLinks([id, t.id]);
+}
+function cardDelLink(id, other) {
+  cardSaveLinks(id, cardLinksOf(id).filter(x => x !== other));
+  cardSaveLinks(other, cardLinksOf(other).filter(x => x !== id));
+  cardRefreshLinks([id, other]);
+}
 function cardToggleFlag(id, f) {
   const cur = data.stats[id] || {}, v = !cur[f];
   data.stats[id] = Object.assign({}, cur, { [f]: v });
@@ -9911,7 +9950,9 @@ function cardShowList() {
       <div class="cl-head"><span class="cl-n">${i + 1}.</span><span class="cl-en">${esc(c.front)}</span>
         <button class="cl-zh" data-creveal="1">點一下顯示中文</button></div>
       <div class="cl-zh-text hidden">${esc(c.back)}</div>
+      ${cardTagsHtml(c)}
       <div class="cl-tools">${cardFlagBtns(c.id)}</div>
+      ${cardLinksBox(c.id)}
       ${cardNoteBox(c.id)}
     </div>`).join('');
   document.getElementById('cardList').innerHTML = `<div class="card">
@@ -9946,7 +9987,8 @@ function cardFlashFlip() {
   const card = document.getElementById('cfCard');
   card.className = 'flash-card back';
   card.innerHTML = `<div class="flash-en-small">${esc(cfCur.front)}</div><div class="flash-zh">${esc(cfCur.back)}</div>
-    <div class="cl-tools" style="justify-content:center">${cardFlagBtns(cfCur.id)}</div>${cardNoteBox(cfCur.id)}`;
+    ${cardTagsHtml(cfCur)}
+    <div class="cl-tools" style="justify-content:center">${cardFlagBtns(cfCur.id)}</div>${cardLinksBox(cfCur.id)}${cardNoteBox(cfCur.id)}`;
   document.getElementById('cfBtns').innerHTML = `<button class="primary" onclick="cardFlashRate('got')">想出來了</button>
     <button class="secondary" onclick="cardFlashRate('know')">我認得他</button>
     <button class="secondary" onclick="cardFlashRate('miss')">想不起來</button>`;
@@ -9979,25 +10021,25 @@ function cardExport() {
   list = shuffle(list);
   const qs = list.map((c, i) => `<div class="q"><span class="qn">${i + 1}.</span><span class="en">${esc(c.front)}</span><span class="line"></span></div>`).join('');
   const ans = list.map((c, i) => `<div class="a"><b>${i + 1}.</b> ${esc(c.back)}</div>`).join('');
-  const html = `<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>分類學練習</title>
+  const html = `<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>生物卡片練習</title>
 <style>
   @page { size: A4; margin: 16mm 15mm; }
   body { font-family: "Times New Roman", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", serif; font-size: 12pt; color: #000; margin: 0 auto; max-width: 180mm; }
   h1 { text-align: center; font-size: 18pt; margin: 0 0 6mm; }
-  .qs { columns: 2; column-gap: 10mm; }
-  .q { display: flex; align-items: flex-end; gap: 2mm; margin: 0 0 6mm; break-inside: avoid; }
+  .qs { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10mm; row-gap: 5mm; }
+  .q { display: flex; align-items: flex-end; gap: 2mm; min-width: 0; break-inside: avoid; page-break-inside: avoid; }
   .qn { font-weight: bold; min-width: 8mm; }
-  .en { white-space: nowrap; }
+  .en { max-width: 60%; overflow-wrap: anywhere; }
   .line { flex: 1; border-bottom: 1px solid #000; min-width: 25mm; height: 1em; }
   .ans { break-before: page; page-break-before: always; }
   .ans h2 { text-align: center; font-size: 16pt; }
-  .agrid { columns: 3; column-gap: 8mm; }
+  .agrid { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 8mm; row-gap: 1.5mm; }
   .a { margin-bottom: 1.5mm; break-inside: avoid; }
   .tip { background: #fff7d6; border: 1px solid #e0c060; padding: 3mm; margin-bottom: 5mm; font-size: 11pt; }
   @media print { .tip { display: none; } }
 </style></head><body>
 <div class="tip">列印視窗的「目的地」選「另存為 PDF」即可存成 PDF。（這段提示不會印出來）</div>
-<h1>分類學練習</h1>
+<h1>生物卡片練習</h1>
 <div class="qs">${qs}</div>
 <div class="ans"><h2>答案</h2><div class="agrid">${ans}</div></div>
 <script>window.onload = function () { setTimeout(function () { window.print(); }, 400); };<\/script>
@@ -10007,12 +10049,33 @@ function cardExport() {
   w.document.open(); w.document.write(html); w.document.close();
 }
 
+/* 翻卡快捷鍵：空白鍵翻面；數字鍵 1、2、3… 按下方第幾個按鈕（打備註時不作用） */
+document.addEventListener('keydown', e => {
+  if (document.getElementById('cardFlash').classList.contains('hidden')) return;
+  if (e.target.matches('textarea, input')) return;
+  if (e.key === ' ' || e.code === 'Space') {
+    e.preventDefault();
+    if (cfCur && !document.getElementById('cfCard').classList.contains('back')) cardFlashFlip();
+    return;
+  }
+  if (/^[1-9]$/.test(e.key)) {
+    const b = document.querySelectorAll('#cfBtns button')[Number(e.key) - 1];
+    if (b) { e.preventDefault(); b.click(); }
+  }
+});
 /* 卡片頁的事件 */
+document.addEventListener('input', e => { if (e.target.id === 'cardSearch') updateCardCount(); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-clink-input]')) { e.preventDefault(); cardAddLink(e.target.dataset.clinkInput, e.target); } });
 document.addEventListener('change', e => {
   if (e.target.matches('.cf-ch, .cf-grp, .cf-flag')) updateCardCount();
+  if (e.target.matches('[data-clink-input]')) { const v = e.target.value.trim(); if (flashcards.some(c => c.front === v)) cardAddLink(e.target.dataset.clinkInput, e.target); }
   if (e.target.matches('[data-cnote]')) cardSaveNote(e.target.dataset.cnote, e.target.value, e.target);
 });
 document.addEventListener('click', e => {
+  const ca = e.target.closest('[data-clink-add]');
+  if (ca) { cardAddLink(ca.dataset.clinkAdd, ca.parentElement.querySelector('[data-clink-input]')); return; }
+  const cd = e.target.closest('[data-clink-del]');
+  if (cd) { cardDelLink(cd.dataset.clinkId, cd.dataset.clinkDel); return; }
   const fb = e.target.closest('[data-cflag]');
   if (fb) { cardToggleFlag(fb.dataset.cflagId, fb.dataset.cflag); return; }
   const rv = e.target.closest('[data-creveal]');
