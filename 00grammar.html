@@ -237,6 +237,12 @@ h2::before{content:"";width:5px;height:19px;border-radius:999px;background:var(-
 .bank-text{font-size:14px;line-height:1.6;margin-bottom:8px;white-space:pre-wrap}
 .bank-count{font-size:12px;color:var(--text-sub);margin-bottom:10px}
 .bank-empty{font-size:13px;color:var(--text-sub);padding:10px 0;text-align:center}
+.bank-opts{margin:0 0 8px;padding-left:0;list-style:none;font-size:13px;line-height:1.7}
+.bank-opt{display:flex;gap:6px}
+.bank-opt-label{font-weight:700;flex-shrink:0}
+.bank-opt-correct{color:var(--ok);font-weight:700}
+.bank-answer-line{font-size:13px;margin-bottom:8px}
+.bank-explain{font-size:13px;line-height:1.7;background:var(--bg);border-radius:8px;padding:10px;white-space:pre-wrap;margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -283,6 +289,10 @@ h2::before{content:"";width:5px;height:19px;border-radius:999px;background:var(-
       <div class="tag-filter-row">
         <span class="tag-filter-label">🔖 標記</span>
         <div class="tag-seg" id="markedSeg"></div>
+      </div>
+      <div class="tag-filter-row">
+        <span class="tag-filter-label">🙀 錯題</span>
+        <div class="tag-seg" id="wrongMarkSeg"></div>
       </div>
       <div class="pool-info" id="excludedInfo"></div>
     </div>
@@ -449,6 +459,7 @@ let cloudFlags = {};
 let sourceFilter = new Set(GROUP_DEFS.map(([g])=>g));
 let importantFilter = 'any';
 let markedFilter = 'any';
+let wrongMarkFilter = 'any';
 let tagOverviewTab = 'important';
 
 function fmtTime(sec){const m=Math.floor(sec/60),s=sec%60;return m+':'+(s<10?'0':'')+s}
@@ -483,6 +494,8 @@ function passesTagFilters(q){
   if(importantFilter==='exclude' && flag.important) return false;
   if(markedFilter==='only' && !flag.marked) return false;
   if(markedFilter==='exclude' && flag.marked) return false;
+  if(wrongMarkFilter==='only' && !flag.wrongMark) return false;
+  if(wrongMarkFilter==='exclude' && flag.wrongMark) return false;
   return true;
 }
 function questionPasses(q){
@@ -566,6 +579,7 @@ function renderTagSeg(elId, getVal, setVal){
 function renderTagFilters(){
   renderTagSeg('importantSeg', ()=>importantFilter, v=>importantFilter=v);
   renderTagSeg('markedSeg', ()=>markedFilter, v=>markedFilter=v);
+  renderTagSeg('wrongMarkSeg', ()=>wrongMarkFilter, v=>wrongMarkFilter=v);
   const excludedCount = Object.values(cloudFlags).filter(f=>f.excluded).length;
   document.getElementById('excludedInfo').textContent = '目前已標記「不用再出」共 '+excludedCount+' 題，已自動排除於抽題池外（可在標籤總覽取消）。';
 }
@@ -931,9 +945,15 @@ function bankItemHtml(q){
   const flagBtns = defs.map(([key,label,extraClass])=>
     `<button class="flag-btn${extraClass?' '+extraClass:''}${flag[key]?' active':''}" data-bank-flag="${key}" data-bank-qid="${q.qid}">${label}</button>`
   ).join('');
+  const opts = (q.options||[]).map(o=>
+    `<div class="bank-opt${o.label===q.answer?' bank-opt-correct':''}"><span class="bank-opt-label">(${o.label})</span><span>${o.text}</span></div>`
+  ).join('');
   return `<div class="bank-item">
     <div class="bank-meta">第${toChineseNum(q.chapterId)}章・${q.chapterName}　出處：${q.source||'無'}</div>
     <div class="bank-text">${q.text}</div>
+    <div class="bank-opts">${opts}</div>
+    <div class="bank-answer-line">正確答案：<b class="bank-opt-correct">(${q.answer})</b></div>
+    ${q.explanation ? `<div class="bank-explain">${q.explanation}</div>` : ''}
     <div class="flag-row">${flagBtns}</div>
     <textarea class="note-box" data-bank-note-qid="${q.qid}" placeholder="備註：為什麼錯、要注意什麼">${flag.note||''}</textarea>
     <div class="note-saved" data-bank-note-saved="${q.qid}"></div>
