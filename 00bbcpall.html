@@ -9737,7 +9737,7 @@ function openRecord() {
 
 /* ===== 生物卡片資料 ===== */
 /* printed：實體記憶卡已印出的日期（只是註記，程式不會用到）。
-   之後新增的卡片不要加 printed，下次匯出實體卡時就只印沒有 printed 的。 */
+   沒有 printed 的卡片 = 還沒印（含 2026-12-23 那批第 4 張紙沒印的 13 張），下次匯出實體卡時只印這些。 */
 const flashcards = [
   { id: "fc-27-001", front: "Bacillus", back: "芽孢桿菌屬", tags: ["ch27", "bacteria"], printed: "2026-12-23" },
   { id: "fc-27-002", front: "Bacillus anthracis", back: "炭疽桿菌", tags: ["ch27", "bacteria"], printed: "2026-12-23" },
@@ -9829,19 +9829,19 @@ const flashcards = [
   { id: "fc-30-005", front: "lycophytes", back: "石松類（石松門）", tags: ["ch30", "plant"], printed: "2026-12-23" },
   { id: "fc-30-006", front: "quillworts", back: "水韭", tags: ["ch30", "plant"], printed: "2026-12-23" },
   { id: "fc-30-007", front: "club mosses", back: "石松", tags: ["ch30", "plant"], printed: "2026-12-23" },
-  { id: "fc-30-008", front: "spike mosses", back: "卷柏", tags: ["ch30", "plant"], printed: "2026-12-23" },
-  { id: "fc-30-009", front: "monilophytes", back: "蕨類門（蕨、木賊、松葉蕨）", tags: ["ch30", "plant"], printed: "2026-12-23" },
-  { id: "fc-30-010", front: "ferns", back: "蕨類", tags: ["ch30", "plant"], printed: "2026-12-23" },
-  { id: "fc-30-011", front: "horsetails", back: "木賊", tags: ["ch30", "plant"], printed: "2026-12-23" },
-  { id: "fc-30-012", front: "whisk ferns", back: "松葉蕨", tags: ["ch30", "plant"], printed: "2026-12-23" },
-  { id: "fc-31-001", front: "fungi", back: "真菌", tags: ["ch31", "fungi"], printed: "2026-12-23" },
-  { id: "fc-31-002", front: "cryptomycetes", back: "隱真菌", tags: ["ch31", "fungi"], printed: "2026-12-23" },
-  { id: "fc-31-003", front: "microsporidians", back: "微孢子蟲", tags: ["ch31", "fungi"], printed: "2026-12-23" },
-  { id: "fc-31-004", front: "chytrids", back: "壺菌", tags: ["ch31", "fungi"], printed: "2026-12-23" },
-  { id: "fc-31-005", front: "zoopagomycetes", back: "捕蟲黴菌", tags: ["ch31", "fungi"], printed: "2026-12-23" },
-  { id: "fc-31-006", front: "mucoromycetes", back: "毛黴菌", tags: ["ch31", "fungi"], printed: "2026-12-23" },
-  { id: "fc-31-007", front: "ascomycetes (sac fungi)", back: "子囊菌", tags: ["ch31", "fungi"], printed: "2026-12-23" },
-  { id: "fc-31-008", front: "basidiomycetes (club fungi)", back: "擔子菌", tags: ["ch31", "fungi"], printed: "2026-12-23" },
+  { id: "fc-30-008", front: "spike mosses", back: "卷柏", tags: ["ch30", "plant"] },
+  { id: "fc-30-009", front: "monilophytes", back: "蕨類門（蕨、木賊、松葉蕨）", tags: ["ch30", "plant"] },
+  { id: "fc-30-010", front: "ferns", back: "蕨類", tags: ["ch30", "plant"] },
+  { id: "fc-30-011", front: "horsetails", back: "木賊", tags: ["ch30", "plant"] },
+  { id: "fc-30-012", front: "whisk ferns", back: "松葉蕨", tags: ["ch30", "plant"] },
+  { id: "fc-31-001", front: "fungi", back: "真菌", tags: ["ch31", "fungi"] },
+  { id: "fc-31-002", front: "cryptomycetes", back: "隱真菌", tags: ["ch31", "fungi"] },
+  { id: "fc-31-003", front: "microsporidians", back: "微孢子蟲", tags: ["ch31", "fungi"] },
+  { id: "fc-31-004", front: "chytrids", back: "壺菌", tags: ["ch31", "fungi"] },
+  { id: "fc-31-005", front: "zoopagomycetes", back: "捕蟲黴菌", tags: ["ch31", "fungi"] },
+  { id: "fc-31-006", front: "mucoromycetes", back: "毛黴菌", tags: ["ch31", "fungi"] },
+  { id: "fc-31-007", front: "ascomycetes (sac fungi)", back: "子囊菌", tags: ["ch31", "fungi"] },
+  { id: "fc-31-008", front: "basidiomycetes (club fungi)", back: "擔子菌", tags: ["ch31", "fungi"] },
 ];
 
 /* ============================================================
