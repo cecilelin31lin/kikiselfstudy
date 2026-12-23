@@ -511,13 +511,13 @@ details.qcard[open]>summary{border-bottom:.5px solid #eee}
     <div class="chip-row" id="cardFlagRow" style="margin-bottom:10px"></div>
     <div class="list-count" id="cardCount"></div>
     <div class="chip-row" style="margin:8px 0 12px;align-items:center">
+      <span class="avail">翻卡／匯出：</span>
       <label class="chip"><input type="radio" name="cardAmt" value="all" checked>全部</label>
       <label class="chip"><input type="radio" name="cardAmt" value="rand">🎲 隨機抽</label>
       <input type="number" id="cardRandN" min="1" value="20" style="width:5em;padding:8px;border:1px solid #ddd;border-radius:8px"> 張
     </div>
     <div class="btn-row">
       <button class="primary" onclick="cardStartFlash()">🃏 翻卡</button>
-      <button class="secondary" onclick="cardShowList()">📋 列表</button>
       <button class="secondary" onclick="cardExport()">📄 匯出考卷</button>
     </div>
   </div>
@@ -9857,9 +9857,9 @@ function openCards() {
   document.getElementById('cardChRow').innerHTML = cardChTags().map(t => chip('cf-ch', t)).join('');
   document.getElementById('cardGrpRow').innerHTML = cardGrpTags().map(t => chip('cf-grp', t)).join('');
   document.getElementById('cardFlagRow').innerHTML = CARD_FLAGS.map(([f, l]) => `<label class="chip"><input type="checkbox" class="cf-flag" value="${f}">${l}</label>`).join('');
-  document.getElementById('cardList').innerHTML = '';
+  document.getElementById('cardSearch').value = '';
   document.getElementById('cardAllList').innerHTML = flashcards.map(c => `<option value="${esc(c.front)}">${esc(c.back)}</option>`).join('');
-  updateCardCount();
+  updateCardCount(); cardShowList();
   show('pageCards');
 }
 /* 篩選：章節之間「或」、類別之間「或」、章節與類別「且」；⭐🔖🧩 勾了就要符合其中一個 */
@@ -9945,7 +9945,8 @@ function cardSaveNote(id, text, el) {
 
 /* ----- 📋 列表模式 ----- */
 function cardShowList() {
-  const list = cardPick(); if (!list) return;
+  const list = cardFiltered();
+  if (!list.length) { document.getElementById('cardList').innerHTML = '<div class="card avail">沒有符合的卡片</div>'; return; }
   const rows = list.map((c, i) => `<div class="cl-row">
       <div class="cl-head"><span class="cl-n">${i + 1}.</span><span class="cl-en">${esc(c.front)}</span>
         <button class="cl-zh" data-creveal="1">點一下顯示中文</button></div>
@@ -9956,11 +9957,10 @@ function cardShowList() {
       ${cardNoteBox(c.id)}
     </div>`).join('');
   document.getElementById('cardList').innerHTML = `<div class="card">
-      <div class="btn-row" style="margin-bottom:10px"><b>列表：${list.length} 張</b>
+      <div class="btn-row" style="margin-bottom:10px"><b>${list.length} 張</b>
         <button class="secondary small" data-creveal-all="1">全部顯示中文</button>
         <button class="secondary small" data-chide-all="1">全部遮住</button></div>
       ${rows}</div>`;
-  document.getElementById('cardList').scrollIntoView({ behavior: 'smooth' });
 }
 
 /* ----- 🃏 翻卡模式：正面英文；「我認得他」「想不起來」放回最後面，直到「想出來了」 ----- */
@@ -10064,10 +10064,10 @@ document.addEventListener('keydown', e => {
   }
 });
 /* 卡片頁的事件 */
-document.addEventListener('input', e => { if (e.target.id === 'cardSearch') updateCardCount(); });
+document.addEventListener('input', e => { if (e.target.id === 'cardSearch') { updateCardCount(); cardShowList(); } });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-clink-input]')) { e.preventDefault(); cardAddLink(e.target.dataset.clinkInput, e.target); } });
 document.addEventListener('change', e => {
-  if (e.target.matches('.cf-ch, .cf-grp, .cf-flag')) updateCardCount();
+  if (e.target.matches('.cf-ch, .cf-grp, .cf-flag')) { updateCardCount(); cardShowList(); }
   if (e.target.matches('[data-clink-input]')) { const v = e.target.value.trim(); if (flashcards.some(c => c.front === v)) cardAddLink(e.target.dataset.clinkInput, e.target); }
   if (e.target.matches('[data-cnote]')) cardSaveNote(e.target.dataset.cnote, e.target.value, e.target);
 });
