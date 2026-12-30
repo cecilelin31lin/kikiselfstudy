@@ -156,6 +156,17 @@ button{font-family:inherit}
 .record-section-box{margin-top:20px}
 .record-section-box h3{font-size:15px;margin:0 0 10px}
 .record-scroll{max-height:38vh;overflow-y:auto;padding-right:4px;border-top:1px solid #eee;padding-top:10px}
+.wlink-box{margin:8px 0 4px;font-size:13px}
+.wlink-list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;align-items:center}
+.wlink-list .muted{color:#888;min-width:4em}
+.wlink{display:inline-flex;align-items:center;gap:4px;border:1px solid;border-radius:999px;padding:2px 4px 2px 10px}
+.wlink.confuse{background:#FFF4D6;border-color:#F2C46D;color:#8A5A00}
+.wlink.syn{background:#E3F0FF;border-color:#9DB4C7;color:#3E5C76}
+.wlink button{border:none;background:none;cursor:pointer;color:inherit;opacity:.6;font-size:13px;padding:0 4px}
+.wlink-add{display:flex;gap:6px;flex-wrap:wrap}
+.wlink-add input{flex:1;min-width:8em;padding:6px 8px;border:1px solid #ccc;border-radius:6px;font-size:13px}
+.wlink-add .btn-confuse{background:#FFF4D6;border:1px solid #F2C46D;color:#8A5A00}
+.wlink-add .btn-syn{background:#E3F0FF;border:1px solid #9DB4C7;color:#3E5C76}
 .learned-tag{display:inline-block;font-size:11px;font-weight:600;color:#468189;background:rgba(70,129,137,.14);border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle}
 .progress-block{margin-bottom:16px}
 .progress-row{margin-bottom:12px}
@@ -463,10 +474,11 @@ h1::after{
   #printArea .ex-zh{color:#444}
   #printArea .ex-usage{font-size:10.5pt;margin-top:3px;border-top:1px dashed #bbb;padding-top:3px}
   #printArea .ex-q{margin-bottom:9px;break-inside:avoid}
-  #printArea .ex-opt{display:inline-block;white-space:nowrap;margin-right:22px}
+  #printArea .ex-line{display:inline-block;width:60%;border-bottom:1px solid #000;margin-left:10px;height:1.1em;vertical-align:bottom}
   #printArea .ex-answers{break-before:page}
   #printArea .ex-ans{columns:3;column-gap:24px}
   #printArea .ex-ans div{break-inside:avoid}
+  #printArea .ex-ans.ex-ans2{columns:2}
 }
 .all-words-count{margin:6px 0 10px;font-size:14px;font-weight:700;color:#657086}
 /* 挑單字 */
@@ -8215,19 +8227,10 @@ function examBlank(en,w){
   if(!m){const first=w.word.split(/\s+/)[0],stem=first.slice(0,Math.max(3,first.length-2));m=en.match(new RegExp('\\b'+escReg(stem)+'[a-zA-Z]*\\b','i'))}
   return m?{text:en.replace(m[0],'________'),ans:m[0]}:null;
 }
-// 選擇題干擾選項：從學過的字挑，避開 avoid、彼此也不衝突、中文不重複；不夠才用其他字補
-function examDistractors(w){
-  const ok=x=>x.word!==w.word&&!conflicts(w.word,x.word)&&x.meaning!==w.meaning;
-  const learned=shuffle(eligibleWords().filter(x=>isLearnedWord(x)&&ok(x)));
-  const others=shuffle(words.filter(x=>ok(x)&&!learned.includes(x)));
-  const out=[];for(const x of [...learned,...others]){if(out.length>=3)break;if(!out.some(y=>conflicts(x.word,y.word)||y.meaning===x.meaning))out.push(x)}
-  return out;
-}
 function shuffledDifferent(list,avoidOrder){let r=shuffle([...list]);for(let i=0;i<20&&list.length>1&&r.every((x,k)=>x===avoidOrder[k]);i++)r=shuffle([...list]);return r}
 function exportExam(){
   const list=pickStudyWords('📝 匯出考卷');if(!list)return;
-  const L='abcd';
-  const part2=shuffledDifferent(list,list).map(w=>{const opts=shuffle([w,...examDistractors(w)]);return {w,opts,ans:L[opts.indexOf(w)]}});
+  const part2=shuffledDifferent(list,list).map(w=>({w}));
   const part3=shuffledDifferent(list,part2.map(q=>q.w)).map(w=>{const ss=shuffle(getSentences(w).filter(x=>x.en));let b=null;for(const x of ss){b=examBlank(x.en,w);if(b)break}if(!b)b={text:(ss[0]?ss[0].en:'')+'（＿＿＿＿＿＿＿＿）',ans:w.word};return {w,...b}});
   const d=new Date(),date=`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`;
   let h=`<h1>單字複習</h1><div class="ex-date">${date}　共 ${list.length} 個字</div>`;
@@ -8237,11 +8240,11 @@ function exportExam(){
     const usages=(w.usages||[]).map(String).filter(x=>x.trim());
     h+=`<div class="ex-card"><div class="ex-head">${i+1}. ${escHTML(w.word)}（${escHTML(w.pos||'')}） ${escHTML(w.meaning)}${w.kk?`<span class="ex-kk">[${escHTML(w.kk)}]</span>`:''}</div>${roots?`<div class="ex-roots">${escHTML(roots)}</div>`:''}${getSentences(w).filter(x=>x.en).map(x=>`<div>${escHTML(x.en)}</div><div class="ex-zh">${escHTML(x.zh)}</div>`).join('')}${usages.length?`<div class="ex-usage">${usages.map(escHTML).join('<br>')}</div>`:''}</div>`;
   });
-  h+='<h2>二、選擇題</h2>';
-  part2.forEach((q,i)=>{h+=`<div class="ex-q">${i+1}. ${escHTML(q.w.word)}<br>${q.opts.map((o,k)=>`<span class="ex-opt">(${L[k]}) ${escHTML(o.meaning)}</span>`).join('')}</div>`});
+  h+='<h2>二、英翻中</h2>';
+  part2.forEach((q,i)=>{h+=`<div class="ex-q">${i+1}. ${escHTML(q.w.word)}（${escHTML(q.w.pos||'')}）<span class="ex-line"></span></div>`});
   h+='<h2>三、句子填空</h2>';
   part3.forEach((q,i)=>{h+=`<div class="ex-q">${i+1}. ${escHTML(q.text)}</div>`});
-  h+=`<div class="ex-answers"><h2>答案</h2><h3>二、選擇題</h3><div class="ex-ans">${part2.map((q,i)=>`<div>${i+1}. (${q.ans})</div>`).join('')}</div><h3>三、句子填空</h3><div class="ex-ans">${part3.map((q,i)=>`<div>${i+1}. ${escHTML(q.ans)}${q.ans.toLowerCase()!==q.w.word.toLowerCase()?`（${escHTML(q.w.word)}）`:''}</div>`).join('')}</div></div>`;
+  h+=`<div class="ex-answers"><h2>答案</h2><h3>二、英翻中</h3><div class="ex-ans ex-ans2">${part2.map((q,i)=>`<div>${i+1}. ${escHTML(q.w.word)}：${escHTML(q.w.meaning)}</div>`).join('')}</div><h3>三、句子填空</h3><div class="ex-ans">${part3.map((q,i)=>`<div>${i+1}. ${escHTML(q.ans)}${q.ans.toLowerCase()!==q.w.word.toLowerCase()?`（${escHTML(q.w.word)}）`:''}</div>`).join('')}</div></div>`;
   const area=document.getElementById('printArea');area.innerHTML=h;
   document.body.classList.add('printing');
   const done=()=>{document.body.classList.remove('printing');window.removeEventListener('afterprint',done)};
@@ -8262,11 +8265,11 @@ function flashNext(){
   if(!flashQueue.length){flashCur=null;flashSummary();return}
   flashCur=flashQueue.shift();flashSetProgress();
   card.className='flash-card';card.innerHTML=`<div class="flash-word">${escHTML(flashCur.word)}</div>`;
-  btns.innerHTML='<button class="primary" onclick="flashFlip()">翻面</button>';
+  btns.innerHTML='<button class="primary" onclick="flashFlip()">翻面（Enter）</button>';
 }
 function flashFlip(){
-  const card=document.getElementById('flashCard');card.className='flash-card back';card.innerHTML=studyCardBody(flashCur);card.scrollTop=0;
-  document.getElementById('flashBtns').innerHTML='<button class="primary" onclick="flashRate(\'got\')">想出來了</button><button class="secondary" onclick="flashRate(\'know\')">我認得他</button><button class="secondary" onclick="flashRate(\'miss\')">想不起來</button>';
+  const card=document.getElementById('flashCard');card.className='flash-card back';card.innerHTML=studyCardBody(flashCur)+wordLinksBox(flashCur.word);card.scrollTop=0;
+  document.getElementById('flashBtns').innerHTML='<button class="primary" onclick="flashRate(\'got\')">1 想出來了</button><button class="secondary" onclick="flashRate(\'know\')">2 我認得他</button><button class="secondary" onclick="flashRate(\'miss\')">3 想不起來</button>';
 }
 function flashRate(r){if(!flashCur)return;if(!(flashCur.word in flashFirst))flashFirst[flashCur.word]=r;if(r!=='got')flashQueue.push(flashCur);flashCur=null;flashNext()}
 function flashSummary(){
@@ -8277,11 +8280,62 @@ function flashSummary(){
   document.getElementById('flashBtns').innerHTML='<button class="primary" onclick="closeFlash()">關閉</button>';
 }
 function closeFlash(){document.getElementById('flashOverlay').classList.add('hidden');flashQueue=[];flashCur=null}
+/* ===== 易搞混（黃，雲端 P 欄 links）／同義字（藍，雲端 Q 欄 syns）：只給 studyTools 玩家看，不影響出題；雙向連結 ===== */
+const WLINK_TYPES=[['confuse','links','易搞混'],['syn','syns','同義字']];
+function escAttr(t){return escHTML(t).replace(/"/g,'&quot;')}
+function wordLinksOf(word,field='links'){const l=(cloudStats[word]||{})[field];return Array.isArray(l)?l.filter(x=>typeof x==='string'&&x!==word&&words.some(w=>w.word===x)):[]}
+function wordLinksInner(word){
+  const rows=WLINK_TYPES.map(([cls,field,label])=>{
+    const chips=wordLinksOf(word,field).map(x=>{const w=words.find(y=>y.word===x);return `<span class="wlink ${cls}">${escHTML(x)}（${escHTML(w?w.meaning:'')}）<button data-wlink-del="${escAttr(x)}" data-wlink-id="${escAttr(word)}" data-wlink-field="${field}" title="移除">✕</button></span>`}).join('');
+    return `<div class="wlink-list"><span class="muted">${label}：</span>${chips||'<span class="muted">（還沒有）</span>'}</div>`;
+  }).join('');
+  return rows+`<div class="wlink-add"><input list="vocAllList" data-wlink-input="${escAttr(word)}" placeholder="輸入英文或中文，選一個字"><button class="small btn-confuse" data-wlink-add="${escAttr(word)}" data-wlink-field="links">+易搞混</button><button class="small btn-syn" data-wlink-add="${escAttr(word)}" data-wlink-field="syns">+同義字</button></div>`;
+}
+function wordLinksBox(word){if(!playerHasStudyTools())return '';ensureVocList();return `<div class="wlink-box" data-wlinks="${escAttr(word)}">${wordLinksInner(word)}</div>`}
+function ensureVocList(){if(document.getElementById('vocAllList'))return;const d=document.createElement('datalist');d.id='vocAllList';d.innerHTML=words.map(w=>`<option value="${escAttr(w.word)}">${escHTML(w.meaning)}</option>`).join('');document.body.appendChild(d)}
+function wordLinksRefresh(list){document.querySelectorAll('[data-wlinks]').forEach(b=>{if(list.includes(b.dataset.wlinks))b.innerHTML=wordLinksInner(b.dataset.wlinks)})}
+// changes：[{word, links?, syns?}]，有給的欄位才寫
+async function wordLinksSave(changes){
+  changes.forEach(c=>{const st=cloudStats[c.word]||(cloudStats[c.word]={});WLINK_TYPES.forEach(([,f])=>{if(c[f])st[f]=c[f]})});
+  wordLinksRefresh(changes.map(c=>c.word));
+  const ok=await cloudPost({action:'setWordLinks',player:currentPlayer,items:changes});
+  if(!ok)alert('⚠️ 連結沒有存到雲端，請稍後再試一次');
+}
+// 加到 field 那一類；同一組字如果在另一類，會從另一類移除（只能是其中一種）
+function wordLinkAdd(word,input,field){
+  const v=(input.value||'').trim();if(!v)return;
+  const t=words.find(w=>w.word===v)||words.find(w=>w.word.toLowerCase()===v.toLowerCase())||words.find(w=>w.meaning===v);
+  if(!t){alert('找不到這個字，請從下拉清單選');return}
+  if(t.word===word){alert('不能連結自己');return}
+  const other=field==='links'?'syns':'links';
+  const mk=(a,b)=>{const c={word:a};c[field]=wordLinksOf(a,field).filter(x=>x!==b).concat([b]);const o=wordLinksOf(a,other);if(o.includes(b))c[other]=o.filter(x=>x!==b);return c};
+  input.value='';
+  wordLinksSave([mk(word,t.word),mk(t.word,word)]);
+}
+function wordLinkDel(word,other,field){const a={word},b={word:other};a[field]=wordLinksOf(word,field).filter(x=>x!==other);b[field]=wordLinksOf(other,field).filter(x=>x!==word);wordLinksSave([a,b])}
+document.addEventListener('click',e=>{
+  const add=e.target.closest('[data-wlink-add]');
+  if(add){const box=add.closest('[data-wlinks]');wordLinkAdd(add.dataset.wlinkAdd,box.querySelector('[data-wlink-input]'),add.dataset.wlinkField);return}
+  const del=e.target.closest('[data-wlink-del]');
+  if(del)wordLinkDel(del.dataset.wlinkId,del.dataset.wlinkDel,del.dataset.wlinkField);
+});
+// 複習卡快捷鍵：正面 Enter 翻面；背面 1 想出來了、2 我認得他、3 想不起來；結算 Enter 關閉。輸入框裡打字不作用
+document.addEventListener('keydown',e=>{
+  const ov=document.getElementById('flashOverlay');
+  if(!ov||ov.classList.contains('hidden'))return;
+  const t=e.target;
+  if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;
+  e.stopImmediatePropagation();
+  if(e.repeat)return;
+  const back=document.getElementById('flashCard').classList.contains('back');
+  if(e.key==='Enter'){e.preventDefault();if(!flashCur)closeFlash();else if(!back)flashFlip();return}
+  if(back&&flashCur&&['1','2','3'].includes(e.key)){e.preventDefault();flashRate(['got','know','miss'][Number(e.key)-1])}
+},true);
 function allWordsCard(w){
   const isLearned=cloudStats[w.word]&&Number(cloudStats[w.word].practice||0)>0;
   const item=document.createElement('div');
   item.className='review-item';
-  item.innerHTML=`<div class="review-word-meaning">${w.word}（${w.pos||''}） ${w.meaning}${kkHTML(w)}${isLearned?' <span class=\"learned-tag\">已學過</span>':''}</div>${rootTagsHTML(w)}${sentencesHTML(w)}${usagesHTML(w)}`+reviewFlagButtons(w.word);
+  item.innerHTML=`<div class="review-word-meaning">${w.word}（${w.pos||''}） ${w.meaning}${kkHTML(w)}${isLearned?' <span class=\"learned-tag\">已學過</span>':''}</div>${rootTagsHTML(w)}${sentencesHTML(w)}${usagesHTML(w)}`+wordLinksBox(w.word)+reviewFlagButtons(w.word);
   return item;
 }
 /* ===== 單字總覽：📅 今日挑戰（月曆） =====
