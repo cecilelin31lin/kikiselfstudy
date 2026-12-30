@@ -156,17 +156,24 @@ button{font-family:inherit}
 .record-section-box{margin-top:20px}
 .record-section-box h3{font-size:15px;margin:0 0 10px}
 .record-scroll{max-height:38vh;overflow-y:auto;padding-right:4px;border-top:1px solid #eee;padding-top:10px}
-.wlink-box{margin:8px 0 4px;font-size:13px}
-.wlink-list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;align-items:center}
-.wlink-list .muted{color:#888;min-width:4em}
-.wlink{display:inline-flex;align-items:center;gap:4px;border:1px solid;border-radius:999px;padding:2px 4px 2px 10px}
+.wlink-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.wlink-chips:empty{display:none}
+.wlink{display:inline-flex;align-items:center;gap:2px;border:1px solid;border-radius:999px;padding:2px 10px;font-size:13px}
 .wlink.confuse{background:#FFF4D6;border-color:#F2C46D;color:#8A5A00}
 .wlink.syn{background:#E3F0FF;border-color:#9DB4C7;color:#3E5C76}
-.wlink button{border:none;background:none;cursor:pointer;color:inherit;opacity:.6;font-size:13px;padding:0 4px}
+.wlink button{border:none;background:none;cursor:pointer;color:inherit;opacity:.6;font-size:13px;padding:0 0 0 4px}
+.wlink-open-solo{margin-top:6px}
+.wlink-pop{position:fixed;inset:0;z-index:1100;background:rgba(43,58,85,.35);display:flex;align-items:center;justify-content:center;padding:16px}
+.wlink-pop.hidden{display:none}
+.wlink-pop-box{background:#fff;border-radius:12px;padding:16px;width:min(440px,100%);box-shadow:0 8px 30px rgba(0,0,0,.2);font-size:14px}
+.wlink-pop-head{display:flex;justify-content:space-between;align-items:center;font-weight:600;margin-bottom:10px}
+.wlink-pop-head button{border:none;background:none;font-size:18px;cursor:pointer;color:#888}
 .wlink-add{display:flex;gap:6px;flex-wrap:wrap}
 .wlink-add input{flex:1;min-width:8em;padding:6px 8px;border:1px solid #ccc;border-radius:6px;font-size:13px}
 .wlink-add .btn-confuse{background:#FFF4D6;border:1px solid #F2C46D;color:#8A5A00}
 .wlink-add .btn-syn{background:#E3F0FF;border:1px solid #9DB4C7;color:#3E5C76}
+.wlink-pop-list{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.wlink-pop-list .muted{color:#888;font-size:13px}
 .learned-tag{display:inline-block;font-size:11px;font-weight:600;color:#468189;background:rgba(70,129,137,.14);border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle}
 .progress-block{margin-bottom:16px}
 .progress-row{margin-bottom:12px}
@@ -8268,7 +8275,7 @@ function flashNext(){
   btns.innerHTML='<button class="primary" onclick="flashFlip()">翻面（Enter）</button>';
 }
 function flashFlip(){
-  const card=document.getElementById('flashCard');card.className='flash-card back';card.innerHTML=studyCardBody(flashCur)+wordLinksBox(flashCur.word);card.scrollTop=0;
+  const card=document.getElementById('flashCard');card.className='flash-card back';card.innerHTML=studyCardBody(flashCur)+wordLinksChips(flashCur.word)+(playerHasStudyTools()?wordLinksOpenBtn(flashCur.word,'wlink-open-solo'):'');card.scrollTop=0;
   document.getElementById('flashBtns').innerHTML='<button class="primary" onclick="flashRate(\'got\')">1 想出來了</button><button class="secondary" onclick="flashRate(\'know\')">2 我認得他</button><button class="secondary" onclick="flashRate(\'miss\')">3 想不起來</button>';
 }
 function flashRate(r){if(!flashCur)return;if(!(flashCur.word in flashFirst))flashFirst[flashCur.word]=r;if(r!=='got')flashQueue.push(flashCur);flashCur=null;flashNext()}
@@ -8284,16 +8291,30 @@ function closeFlash(){document.getElementById('flashOverlay').classList.add('hid
 const WLINK_TYPES=[['confuse','links','易搞混'],['syn','syns','同義字']];
 function escAttr(t){return escHTML(t).replace(/"/g,'&quot;')}
 function wordLinksOf(word,field='links'){const l=(cloudStats[word]||{})[field];return Array.isArray(l)?l.filter(x=>typeof x==='string'&&x!==word&&words.some(w=>w.word===x)):[]}
-function wordLinksInner(word){
-  const rows=WLINK_TYPES.map(([cls,field,label])=>{
-    const chips=wordLinksOf(word,field).map(x=>{const w=words.find(y=>y.word===x);return `<span class="wlink ${cls}">${escHTML(x)}（${escHTML(w?w.meaning:'')}）<button data-wlink-del="${escAttr(x)}" data-wlink-id="${escAttr(word)}" data-wlink-field="${field}" title="移除">✕</button></span>`}).join('');
-    return `<div class="wlink-list"><span class="muted">${label}：</span>${chips||'<span class="muted">（還沒有）</span>'}</div>`;
-  }).join('');
-  return rows+`<div class="wlink-add"><input list="vocAllList" data-wlink-input="${escAttr(word)}" placeholder="輸入英文或中文，選一個字"><button class="small btn-confuse" data-wlink-add="${escAttr(word)}" data-wlink-field="links">+易搞混</button><button class="small btn-syn" data-wlink-add="${escAttr(word)}" data-wlink-field="syns">+同義字</button></div>`;
+function wordLinksChipsInner(word,del){
+  return WLINK_TYPES.map(([cls,field])=>wordLinksOf(word,field).map(x=>`<span class="wlink ${cls}">${escHTML(x)}${del?`<button data-wlink-del="${escAttr(x)}" data-wlink-id="${escAttr(word)}" data-wlink-field="${field}" title="移除">✕</button>`:''}</span>`).join('')).join('');
 }
-function wordLinksBox(word){if(!playerHasStudyTools())return '';ensureVocList();return `<div class="wlink-box" data-wlinks="${escAttr(word)}">${wordLinksInner(word)}</div>`}
+// 卡片上：只顯示有連結的字（黃＝易搞混、藍＝同義字），沒有就不顯示
+function wordLinksChips(word){if(!playerHasStudyTools())return '';return `<div class="wlink-chips" data-wlinks="${escAttr(word)}">${wordLinksChipsInner(word,false)}</div>`}
+function wordLinksOpenBtn(word,cls){return `<button class="flag-btn ${cls||''}" data-wlink-open="${escAttr(word)}">🔗 建立連結</button>`}
+// 小視窗
+let wlinkPopWord=null;
+function wordLinkPopRender(){
+  const box=document.getElementById('wlinkPopBox');if(!box||!wlinkPopWord)return;
+  const w=wlinkPopWord,chips=wordLinksChipsInner(w,true);
+  box.innerHTML=`<div class="wlink-pop-head"><span>${escHTML(w)} 的連結</span><button data-wlink-close title="關閉">✕</button></div><div class="wlink-add"><input list="vocAllList" data-wlink-input="${escAttr(w)}" placeholder="輸入英文或中文，選一個字"><button class="small btn-confuse" data-wlink-add="${escAttr(w)}" data-wlink-field="links">+易搞混</button><button class="small btn-syn" data-wlink-add="${escAttr(w)}" data-wlink-field="syns">+同義字</button></div><div class="wlink-pop-list"><span class="muted">已連結：</span>${chips||'<span class="muted">—</span>'}</div>`;
+}
+function wordLinkPopOpen(word){
+  ensureVocList();
+  let pop=document.getElementById('wlinkPop');
+  if(!pop){pop=document.createElement('div');pop.id='wlinkPop';pop.className='wlink-pop hidden';pop.innerHTML='<div class="wlink-pop-box" id="wlinkPopBox"></div>';pop.addEventListener('click',e=>{if(e.target===pop)wordLinkPopClose()});document.body.appendChild(pop)}
+  wlinkPopWord=word;wordLinkPopRender();pop.classList.remove('hidden');
+  const inp=pop.querySelector('[data-wlink-input]');if(inp)inp.focus();
+}
+function wordLinkPopClose(){const pop=document.getElementById('wlinkPop');if(pop)pop.classList.add('hidden');wlinkPopWord=null}
+function wordLinkPopIsOpen(){const pop=document.getElementById('wlinkPop');return !!(pop&&!pop.classList.contains('hidden'))}
 function ensureVocList(){if(document.getElementById('vocAllList'))return;const d=document.createElement('datalist');d.id='vocAllList';d.innerHTML=words.map(w=>`<option value="${escAttr(w.word)}">${escHTML(w.meaning)}</option>`).join('');document.body.appendChild(d)}
-function wordLinksRefresh(list){document.querySelectorAll('[data-wlinks]').forEach(b=>{if(list.includes(b.dataset.wlinks))b.innerHTML=wordLinksInner(b.dataset.wlinks)})}
+function wordLinksRefresh(list){document.querySelectorAll('[data-wlinks]').forEach(b=>{if(list.includes(b.dataset.wlinks))b.innerHTML=wordLinksChipsInner(b.dataset.wlinks,false)});if(wlinkPopWord&&list.includes(wlinkPopWord))wordLinkPopRender()}
 // changes：[{word, links?, syns?}]，有給的欄位才寫
 async function wordLinksSave(changes){
   changes.forEach(c=>{const st=cloudStats[c.word]||(cloudStats[c.word]={});WLINK_TYPES.forEach(([,f])=>{if(c[f])st[f]=c[f]})});
@@ -8315,12 +8336,16 @@ function wordLinkAdd(word,input,field){
 function wordLinkDel(word,other,field){const a={word},b={word:other};a[field]=wordLinksOf(word,field).filter(x=>x!==other);b[field]=wordLinksOf(other,field).filter(x=>x!==word);wordLinksSave([a,b])}
 document.addEventListener('click',e=>{
   const add=e.target.closest('[data-wlink-add]');
-  if(add){const box=add.closest('[data-wlinks]');wordLinkAdd(add.dataset.wlinkAdd,box.querySelector('[data-wlink-input]'),add.dataset.wlinkField);return}
+  if(add){const box=add.closest('.wlink-pop-box');wordLinkAdd(add.dataset.wlinkAdd,box.querySelector('[data-wlink-input]'),add.dataset.wlinkField);return}
+  const open=e.target.closest('[data-wlink-open]');
+  if(open){wordLinkPopOpen(open.dataset.wlinkOpen);return}
+  if(e.target.closest('[data-wlink-close]')){wordLinkPopClose();return}
   const del=e.target.closest('[data-wlink-del]');
   if(del)wordLinkDel(del.dataset.wlinkId,del.dataset.wlinkDel,del.dataset.wlinkField);
 });
 // 複習卡快捷鍵：正面 Enter 翻面；背面 1 想出來了、2 我認得他、3 想不起來；結算 Enter 關閉。輸入框裡打字不作用
 document.addEventListener('keydown',e=>{
+  if(wordLinkPopIsOpen()){if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();wordLinkPopClose()}return}
   const ov=document.getElementById('flashOverlay');
   if(!ov||ov.classList.contains('hidden'))return;
   const t=e.target;
@@ -8335,7 +8360,7 @@ function allWordsCard(w){
   const isLearned=cloudStats[w.word]&&Number(cloudStats[w.word].practice||0)>0;
   const item=document.createElement('div');
   item.className='review-item';
-  item.innerHTML=`<div class="review-word-meaning">${w.word}（${w.pos||''}） ${w.meaning}${kkHTML(w)}${isLearned?' <span class=\"learned-tag\">已學過</span>':''}</div>${rootTagsHTML(w)}${sentencesHTML(w)}${usagesHTML(w)}`+wordLinksBox(w.word)+reviewFlagButtons(w.word);
+  item.innerHTML=`<div class="review-word-meaning">${w.word}（${w.pos||''}） ${w.meaning}${kkHTML(w)}${isLearned?' <span class=\"learned-tag\">已學過</span>':''}</div>${rootTagsHTML(w)}${sentencesHTML(w)}${usagesHTML(w)}`+reviewFlagButtons(w.word);
   return item;
 }
 /* ===== 單字總覽：📅 今日挑戰（月曆） =====
@@ -8649,7 +8674,7 @@ const _s4submit=s4submit;s4submit=function(){const q=s4qs[s4i],ans=document.getE
 const _s5submit=s5submit;s5submit=function(){const q=s5qs[s5i],sel=s5sel,before=s5answered;if(!q||!sel){_s5submit();return}const ok=sel.word===q.correct.word;_s5submit();if(!before)markStage(q.word,5,ok)}
 const _s6fill=s6fill;s6fill=function(blank,item){if(!s6selected)return;const chosen=s6selected,ok=chosen===item.word;_s6fill(blank,item);markStage(item.word,6,ok)}
 const _showReview=showReview;
-function reviewFlagButtons(word){const s=cloudStats[word]||{},safe=word.replace(/'/g,"\\'");return `<div class="record-flags review-flags"><button class="flag-btn ${s.newTag?'on':''}" onclick="toggleReviewFlag('${safe}','newTag',this)">🧩 new</button><button class="flag-btn ${s.important?'on':''}" onclick="toggleReviewFlag('${safe}','important',this)">⭐ 重要</button><button class="flag-btn ${s.marked?'on':''}" onclick="toggleReviewFlag('${safe}','marked',this)">🔖 標記</button><button class="flag-btn ${s.medical?'on':''}" onclick="toggleReviewFlag('${safe}','medical',this)">🩺 醫學</button><button class="flag-btn ${s.excluded?'on':''}" onclick="toggleReviewFlag('${safe}','excluded',this)">🚫 不用再出</button></div>`}
+function reviewFlagButtons(word){const s=cloudStats[word]||{},safe=word.replace(/'/g,"\\'");return wordLinksChips(word)+`<div class="record-flags review-flags"><button class="flag-btn ${s.newTag?'on':''}" onclick="toggleReviewFlag('${safe}','newTag',this)">🧩 new</button><button class="flag-btn ${s.important?'on':''}" onclick="toggleReviewFlag('${safe}','important',this)">⭐ 重要</button><button class="flag-btn ${s.marked?'on':''}" onclick="toggleReviewFlag('${safe}','marked',this)">🔖 標記</button><button class="flag-btn ${s.medical?'on':''}" onclick="toggleReviewFlag('${safe}','medical',this)">🩺 醫學</button><button class="flag-btn ${s.excluded?'on':''}" onclick="toggleReviewFlag('${safe}','excluded',this)">🚫 不用再出</button>${playerHasStudyTools()?wordLinksOpenBtn(word):''}</div>`}
 async function toggleReviewFlag(word,flag,btn){if(!currentPlayer)return;const s=cloudStats[word]||(cloudStats[word]={});s[flag]=!s[flag];if(btn)btn.classList.toggle('on',!!s[flag]);if(!document.getElementById('allWordsScreen').classList.contains('hidden'))renderAllWordsProgress();const ok=await cloudPost({action:'setWordFlags',player:currentPlayer,word,important:!!s.important,excluded:!!s.excluded,marked:!!s.marked,medical:!!s.medical,newTag:!!s.newTag});if(!ok)alert('標記已暫時更新，但雲端儲存失敗，請稍後再試。')}
 showReview=function(){_showReview();showReviewQuote();const list=document.getElementById('reviewList'),items=[...list.querySelectorAll('.review-item')];items.slice(0,gameWords.length).forEach((el,i)=>{const w=gameWords[i],x=getSW(w.word),parts=selectedStages.map(st=>{if(stats[st]?.skipped)return `${stageNames[st]} ⏭ 跳過`;const r=x.stages[st];if(!r)return `${stageNames[st]} —`;return `${stageNames[st]} ${r.correct?(r.wrong?'△':'✓'):'✕'}${r.wrong?'('+r.wrong+')':''}`});const d=document.createElement('div');d.className='stage-status';d.innerHTML=`<div>${parts.join(' ｜ ')}</div>`;el.appendChild(d);el.insertAdjacentHTML('beforeend',reviewFlagButtons(w.word))});if(items.length>gameWords.length){const extras=reviewDistractorList();items.slice(gameWords.length).forEach((el,i)=>{if(extras[i])el.insertAdjacentHTML('beforeend',reviewFlagButtons(extras[i].word))})}document.getElementById('wrongPracticeBtn').classList.toggle('hidden',!lastSessionWrongWords.size)}
 
